@@ -16,8 +16,32 @@ void Game::polledEvents()
 		{
 			if (pressed->button == sf::Mouse::Button::Left)
 			{
-				handleClick(sf::Vector2f(static_cast<float>(pressed->position.x),
-					static_cast<float>(pressed->position.y)));
+				const sf::Vector2f clickPos(static_cast<float>(pressed->position.x),
+					static_cast<float>(pressed->position.y));
+				if (m_screen == Screen::Title)
+				{
+					m_titleScreen.handlePress(clickPos);
+				}
+				else
+				{
+					handleClick(clickPos);
+				}
+			}
+		}
+		else if (const auto* released = event->getIf<sf::Event::MouseButtonReleased>())
+		{
+			if (released->button == sf::Mouse::Button::Left && m_screen == Screen::Title)
+			{
+				m_titleScreen.handleRelease(sf::Vector2f(static_cast<float>(released->position.x),
+					static_cast<float>(released->position.y)));
+			}
+		}
+		else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+		{
+			//temporary way to switch screens while the buttons are not wired
+			if (key->code == sf::Keyboard::Key::Escape)
+			{
+				m_screen = (m_screen == Screen::Title) ? Screen::Playing : Screen::Title;
 			}
 		}
 	}
@@ -227,6 +251,8 @@ Game::Game(RNG& rng) :
 	m_window(sf::VideoMode({800, 600}), "Clicker Game", sf::Style::Close | sf::Style::Titlebar),
 	m_state(rules::startingState()),
 	m_font("fonts/arial.ttf"),
+	m_screen(Screen::Title),
+	m_titleScreen(m_window.getSize()),
 	m_enemyView(*m_state.enemy.type, m_rng, m_textures),
 	m_hud(m_font, m_state.player),
 	m_bossCountdown(m_font),
@@ -253,13 +279,26 @@ void Game::update()
 	m_mousePosition = sf::Vector2f(sf::Mouse::getPosition(m_window));
 
 	polledEvents();
-	updateCombat(dt);
-	updateAnimator(dt);
-	updateCoins(dt);
+
+	//the game is paused while on the title screen
+	if (m_screen == Screen::Playing)
+	{
+		updateCombat(dt);
+		updateAnimator(dt);
+		updateCoins(dt);
+	}
 }
 
 void Game::render()
 {
+	if (m_screen == Screen::Title)
+	{
+		m_window.clear(m_titleScreen.getBackgroundColor());
+		m_titleScreen.render(m_window, m_mousePosition);
+		m_window.display();
+		return;
+	}
+
 	m_window.clear();
 
 	//draw game

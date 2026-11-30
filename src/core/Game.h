@@ -15,6 +15,10 @@
 #include "core/RNG.h"
 #include "entities/Coin.h"
 #include "view/TextureCache.h"
+#include "view/TitleScreenView.h"
+
+//which screen is showing
+enum class Screen { Title, Playing };
 
 class Game
 {
@@ -28,6 +32,8 @@ private:
 
 	GameState m_state;
 	sf::Font m_font;
+	Screen m_screen;
+	TitleScreenView m_titleScreen;
 	EnemyView m_enemyView;
 	HudView m_hud;
 	HpBarView m_hpBar;

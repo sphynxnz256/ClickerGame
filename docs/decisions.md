@@ -133,3 +133,33 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** C++20 designated initializers (`.hpMax = 250.0`), or assigning the fields by name in a helper function.
 - **Why:** The positional values were hard to match to the struct's fields. Designated initializers would make the names checked by the compiler, but they need `CMAKE_CXX_STANDARD` moved from 17 to 20, a project-wide change that is more than this problem needs. The comments are not checked by the compiler, so if the struct's fields are reordered the comments must be updated by hand.
 - **My thinking:** Moving the whole project to C++20 was more than I intended to change, so the comments will do.
+
+## Title screen is also the Esc menu; multiple autosaving game slots (2026-11-30)
+- **Chose:** One screen, reachable at any time, with Resume (only while a game is loaded, Esc also resumes), Games (a list of a few fixed slots) and Exit. Each slot holds one game and one save file. Saving is automatic: on a timer, when switching games, and on exit (the Exit button and the window X). Picking a slot loads it (an empty slot starts a new game); picking the loaded game just resumes. A slot can be deleted, after a warning and a second confirming click. A save is written to a temporary file and then renamed, so a crash can't corrupt it.
+- **Instead of:** A single autosaving game, unlimited named saves, or manual Save and Load buttons.
+- **Why:** Several slots allow separate playthroughs and safe experiments, and autosave means the player never has to think about saving. A fixed small number of slots keeps the screen simple. No manual Save button is needed, and a slot list replaces Load.
+- **My thinking:** I want something enjoyable and easy to use, and I'm open to either approach. Esc should return to the game too, and a button back to the title screen may come later.
+- **Not built yet:** this entry is the design. Only the visual title screen exists so far.
+
+## Title screen looks are data; the buttons are what vary (2026-11-30)
+- **Chose:** Each look is one `TitleStyle` entry in `content/TitleStyles.h`, drawn by one `TitleScreenView`. All looks share one layout (title on top, a centred vertical list of buttons on a solid colour) and one font (Crimson Text). What varies is the button: corner radius, border, fill, shadow, size, spacing, and its idle, hover, pressed and disabled looks. Text only varies in bold versus regular. All caps was tried and dropped. Disabled Resume is drawn in every look so that state can be judged.
+- **Instead of:** One class per look, or varying layouts, fonts and text effects at the same time.
+- **Why:** The looks are the same pieces with different values, which matches the enemy data approach. Changing one thing at a time makes the comparison meaningful. Underline, strike-through and glow don't belong on game buttons.
+- **My thinking:** I want to compare fonts too, but later. For now one font and only the button look, so I can see what works.
+
+## Menu buttons fire on release over the same button (2026-11-30)
+- **Chose:** The title screen tracks which button a press started on. A button looks pressed only while the mouse is still over it, and it fires only if the mouse is released over the same button.
+- **Instead of:** Firing on press, or polling the mouse button once per frame.
+- **Why:** It is the usual menu convention (you can slide off a button to cancel), and the pressed look needs to know where the press started. The in-game enemy click still acts on press.
+
+## Screen lives in Game, not GameState (2026-11-30)
+- **Chose:** `Screen { Title, Playing }` is declared in `core/Game.h` above the class, and the screen itself is a member of `Game`.
+- **Instead of:** Putting it in `GameState` next to `Phase`.
+- **Why:** The save file will store `GameState`, and which screen is showing is not part of a saved game.
+- **For now:** Esc flips between the title screen and the game, and the game is paused while the title screen is showing. This is temporary so the game can still be reached. Whether the real Esc menu pauses the game is still open.
+
+## One title screen look: "Vivid green 85" (2026-11-30)
+- **Chose:** The prototype looks were narrowed to one: dark green background, yellow-green buttons (hue about 85 degrees, saturation boosted) with radius 16, no border, a soft 4-layer shadow, a 1 px lift on hover and a 2 px sink when pressed, in regular Crimson Text. It is one constant, `content::titleStyle` in `content/TitleData.h`, with the struct in `content/TitleStyle.h`. The other 18 looks and the on-screen toggle were deleted.
+- **Instead of:** Keeping a list of looks with a toggle, or moving the values into `TitleScreenView` members.
+- **Why:** One look needs no list or switching code, and settings this look does not use (border, bold buttons, highlight strip) were removed instead of kept as knobs, because prototype code should not stay in the final code. Keeping the values as one data constant matches `EnemyData.h`, and it makes the look easy to tweak or replace later. The data file is named `TitleData.h` so it can't be confused with `TitleStyle.h` (the same one-letter problem as `EnemyTypes.h`).
+- **My thinking:** I'm not sure I'll stay with this green for ever, but it is closest to what I had in mind and gives me something to work with.
