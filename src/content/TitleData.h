@@ -5,20 +5,20 @@
 namespace content
 {
 	inline const TitleStyle titleStyle{
-		sf::Color(13, 28, 6),     //backgroundColor
-		sf::Color(241, 242, 178), //titleColor
+		sf::Color(22, 25, 30),    //backgroundColor
+		sf::Color(215, 222, 230), //titleColor
 		60,                       //titleSize
 		250.f,                    //buttonWidth
 		50.f,                     //buttonHeight
 		24.f,                     //buttonGap
 		50.f,                     //titleGap
 		16.f,                     //cornerRadius
-		sf::Color(70, 95, 35),    //fillColor
-		sf::Color(95, 124, 50),   //hoverFillColor
-		sf::Color(49, 70, 26),    //pressedFillColor
-		sf::Color(40, 53, 27),    //disabledFillColor
-		sf::Color(248, 242, 207), //textColor
-		sf::Color(114, 132, 92),  //disabledTextColor
+		sf::Color(64, 72, 84),    //fillColor
+		sf::Color(88, 98, 112),   //hoverFillColor
+		sf::Color(46, 52, 62),    //pressedFillColor
+		sf::Color(38, 42, 50),    //disabledFillColor
+		sf::Color(230, 235, 242), //textColor
+		sf::Color(105, 112, 124), //disabledTextColor
 		26,                       //textSize
 		8.f,                      //shadowOffset
 		4,                        //shadowLayers

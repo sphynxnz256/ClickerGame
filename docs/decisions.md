@@ -163,3 +163,9 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** Keeping a list of looks with a toggle, or moving the values into `TitleScreenView` members.
 - **Why:** One look needs no list or switching code, and settings this look does not use (border, bold buttons, highlight strip) were removed instead of kept as knobs, because prototype code should not stay in the final code. Keeping the values as one data constant matches `EnemyData.h`, and it makes the look easy to tweak or replace later. The data file is named `TitleData.h` so it can't be confused with `TitleStyle.h` (the same one-letter problem as `EnemyTypes.h`).
 - **My thinking:** I'm not sure I'll stay with this green for ever, but it is closest to what I had in mind and gives me something to work with.
+
+## Title screen colours: cool slate grey (2026-12-02)
+- **Chose:** A neutral cool slate grey set for the title screen: background (22, 25, 30), buttons (64, 72, 84) with lighter hover and darker pressed, and light grey-blue text. Sizes, shape and shadow are unchanged.
+- **Instead of:** The "Vivid green 85" colours, pure grey, or warm stone grey.
+- **Why:** A more neutral base that won't need re-colouring as the game grows. A slight blue tint keeps it from looking flat the way pure grey can. All the colours are in `content/TitleData.h`, so changing them again is a one-file edit.
+- **My thinking:** I wanted to move to a more neutral colour set. Grey scale was the idea, and cool slate was the option I picked to try.

@@ -90,7 +90,7 @@ SFML 3.1 first; naming style; state / content / rules / view / core architecture
 - There are no automated tests. Verification is a clean build, then the user plays the game.
 
 ## Title screen work (branch `title-screen`, in progress)
-- Built so far: the visual title screen only, with non-functional buttons (`content/TitleStyle.h` the struct, `content/TitleData.h` the values, `view/TitleScreenView`, `view/RoundedRectangleShape`). The game starts on it; Esc flips to the game. The look is the user's pick "Vivid green 85" (dark green background, yellow-green rounded buttons with a soft shadow, a 1 px lift on hover and a 2 px sink when pressed). Font: Crimson Text in `assets/fonts/CrimsonText/` (SIL Open Font License, licence file included).
+- Built so far: the visual title screen only, with non-functional buttons (`content/TitleStyle.h` the struct, `content/TitleData.h` the values, `view/TitleScreenView`, `view/RoundedRectangleShape`). The game starts on it; Esc flips to the game. The look is now a neutral cool slate grey (dark blue-grey background, slate grey rounded buttons with a soft shadow, a 1 px lift on hover and a 2 px sink when pressed). Font: Crimson Text in `assets/fonts/CrimsonText/` (SIL Open Font License, licence file included).
 - The agreed menu and save design is in `docs/decisions.md`. Saving and loading are a later multi-step job.
 - **Pinned open questions (do not decide for the user):** what a save does with a boss fight in progress, and whether the Esc menu pauses the game (the user wants to try both).
 
