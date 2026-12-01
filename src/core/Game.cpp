@@ -32,8 +32,12 @@ void Game::polledEvents()
 		{
 			if (released->button == sf::Mouse::Button::Left && m_screen == Screen::Title)
 			{
-				m_titleScreen.handleRelease(sf::Vector2f(static_cast<float>(released->position.x),
+				const TitleScreenView::Action action = m_titleScreen.handleRelease(sf::Vector2f(static_cast<float>(released->position.x),
 					static_cast<float>(released->position.y)));
+				if (action == TitleScreenView::Action::Exit)
+				{
+					m_window.close();
+				}
 			}
 		}
 		else if (const auto* key = event->getIf<sf::Event::KeyPressed>())

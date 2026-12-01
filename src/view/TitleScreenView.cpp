@@ -132,11 +132,19 @@ void TitleScreenView::handlePress(sf::Vector2f pos)
 	}
 }
 
-void TitleScreenView::handleRelease(sf::Vector2f /*pos*/)
+TitleScreenView::Action TitleScreenView::handleRelease(sf::Vector2f pos)
 {
-	//games and exit are not wired yet; when they are, a button will fire only if
-	//released over the same one that was pressed
+	//a button fires only if released over the same one that was pressed
+	const std::optional<Target> released = getTargetAt(pos);
+	const bool fired = m_pressed.has_value() && released == m_pressed;
 	m_pressed.reset();
+
+	//games is not wired yet
+	if (fired && *released == Target::Exit)
+	{
+		return Action::Exit;
+	}
+	return Action::None;
 }
 
 void TitleScreenView::render(sf::RenderTarget& target, const sf::Vector2f& mousePos)

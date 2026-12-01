@@ -169,3 +169,9 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** The "Vivid green 85" colours, pure grey, or warm stone grey.
 - **Why:** A more neutral base that won't need re-colouring as the game grows. A slight blue tint keeps it from looking flat the way pure grey can. All the colours are in `content/TitleData.h`, so changing them again is a one-file edit.
 - **My thinking:** I wanted to move to a more neutral colour set. Grey scale was the idea, and cool slate was the option I picked to try.
+
+## Title buttons report an action and Game reacts (2026-12-02)
+- **Chose:** `TitleScreenView::handleRelease` returns a small `Action` value (`None` or `Exit` for now). `Game` reads it and acts, so the Exit button calls `m_window.close()`, the same call the window's X button uses. A button only fires if the mouse is released over the same button that was pressed.
+- **Instead of:** Giving the view the window (or a callback) so it closes the game itself.
+- **Why:** The view stays self-contained and knows nothing about the window, which makes it easy to move when `Game` is split into smaller pieces later. Actions are added to the enum only when a button is wired, so there are no unused values.
+- **My thinking:** There is one window, so closing it ends the whole game. Saving on exit is left until saving exists.

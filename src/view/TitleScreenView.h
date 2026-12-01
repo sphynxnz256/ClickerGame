@@ -28,11 +28,14 @@ private:
 	void drawButton(sf::RenderTarget& target, std::size_t index, const sf::Vector2f& mousePos) const;
 
 public:
+	//what the game should do after a button fires
+	enum class Action { None, Exit };
+
 	TitleScreenView(const sf::Vector2u& windowSize);
 
 	sf::Color getBackgroundColor() const;
 
 	void handlePress(sf::Vector2f pos);
-	void handleRelease(sf::Vector2f pos);
+	Action handleRelease(sf::Vector2f pos);
 	void render(sf::RenderTarget& target, const sf::Vector2f& mousePos);
 };
