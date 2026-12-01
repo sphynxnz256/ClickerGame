@@ -25,17 +25,21 @@ private:
 	sf::FloatRect getButtonRect(std::size_t index) const;
 	std::optional<Target> getTargetAt(const sf::Vector2f& pos) const;
 
-	void drawButton(sf::RenderTarget& target, std::size_t index, const sf::Vector2f& mousePos) const;
+	void drawButton(sf::RenderTarget& target, std::size_t index, const sf::Vector2f& mousePos,
+		bool resumeEnabled) const;
 
 public:
 	//what the game should do after a button fires
-	enum class Action { None, Exit };
+	enum class Action { None, Resume, Games, Exit };
 
 	TitleScreenView(const sf::Vector2u& windowSize);
 
 	sf::Color getBackgroundColor() const;
 
-	void handlePress(sf::Vector2f pos);
+	void handlePress(sf::Vector2f pos, bool resumeEnabled);
 	Action handleRelease(sf::Vector2f pos);
-	void render(sf::RenderTarget& target, const sf::Vector2f& mousePos);
+	//forget a press that started before leaving the title screen
+	void cancelPress();
+	void render(sf::RenderTarget& target, const sf::Vector2f& mousePos,
+		bool resumeEnabled);
 };

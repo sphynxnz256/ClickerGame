@@ -20,7 +20,7 @@ void Game::polledEvents()
 					static_cast<float>(pressed->position.y));
 				if (m_screen == Screen::Title)
 				{
-					m_titleScreen.handlePress(clickPos);
+					m_titleScreen.handlePress(clickPos, m_gameInProgress);
 				}
 				else
 				{
@@ -32,9 +32,19 @@ void Game::polledEvents()
 		{
 			if (released->button == sf::Mouse::Button::Left && m_screen == Screen::Title)
 			{
-				const TitleScreenView::Action action = m_titleScreen.handleRelease(sf::Vector2f(static_cast<float>(released->position.x),
-					static_cast<float>(released->position.y)));
-				if (action == TitleScreenView::Action::Exit)
+				const sf::Vector2f releasePos(static_cast<float>(released->position.x),
+					static_cast<float>(released->position.y));
+				const TitleScreenView::Action action = m_titleScreen.handleRelease(releasePos);
+				if (action == TitleScreenView::Action::Games)
+				{
+					m_gameInProgress = true;
+					m_screen = Screen::Playing;
+				}
+				else if (action == TitleScreenView::Action::Resume)
+				{
+					m_screen = Screen::Playing;
+				}
+				else if (action == TitleScreenView::Action::Exit)
 				{
 					m_window.close();
 				}
@@ -42,10 +52,18 @@ void Game::polledEvents()
 		}
 		else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
 		{
-			//temporary way to switch screens while the buttons are not wired
+			//esc toggles between the title screen and the game
 			if (key->code == sf::Keyboard::Key::Escape)
 			{
-				m_screen = (m_screen == Screen::Title) ? Screen::Playing : Screen::Title;
+				if (m_screen == Screen::Playing)
+				{
+					m_screen = Screen::Title;
+						m_titleScreen.cancelPress();
+				}
+				else if (m_gameInProgress)
+				{
+					m_screen = Screen::Playing;
+				}
 			}
 		}
 	}
@@ -256,6 +274,7 @@ Game::Game(RNG& rng) :
 	m_state(rules::startingState()),
 	m_font("fonts/arial.ttf"),
 	m_screen(Screen::Title),
+	m_gameInProgress(false),
 	m_titleScreen(m_window.getSize()),
 	m_enemyView(*m_state.enemy.type, m_rng, m_textures),
 	m_hud(m_font, m_state.player),
@@ -298,7 +317,7 @@ void Game::render()
 	if (m_screen == Screen::Title)
 	{
 		m_window.clear(m_titleScreen.getBackgroundColor());
-		m_titleScreen.render(m_window, m_mousePosition);
+		m_titleScreen.render(m_window, m_mousePosition, m_gameInProgress);
 		m_window.display();
 		return;
 	}

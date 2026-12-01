@@ -175,3 +175,9 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** Giving the view the window (or a callback) so it closes the game itself.
 - **Why:** The view stays self-contained and knows nothing about the window, which makes it easy to move when `Game` is split into smaller pieces later. Actions are added to the enum only when a button is wired, so there are no unused values.
 - **My thinking:** There is one window, so closing it ends the whole game. Saving on exit is left until saving exists.
+
+## Resume continues the last game; for now the one in memory (2026-12-02)
+- **Chose:** Resume is greyed out until a game exists, then returns to it. Games starts the game and marks it in progress, and Esc toggles between the title screen and the game (Esc on the title screen only returns to the game once one is in progress). `Game` owns the "game in progress" fact and passes it to the title view each frame. For now the game is the single one in memory.
+- **Instead of:** Resume always enabled, or the view keeping its own copy of the flag.
+- **Why:** Resume only makes sense when there is a game to go back to, and one owner for that fact means the screen can't disagree with the game. It also lets the whole cycle (title, game, title, game) work before saving exists.
+- **My thinking:** Once there are saved games, Resume should resume whichever game was played last, even after the player exits and starts the game again. Until then it is rigged to the game in memory. The Games button starting the game directly is also temporary, until the slot list exists.
