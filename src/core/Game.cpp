@@ -259,7 +259,7 @@ void Game::renderUI()
 		m_hpBar.render(m_window, m_state.enemy, windowWidth, enemyTop);
 	}
 
-	m_hud.render(m_window, m_state, m_mousePosition);
+	m_hud.render(m_window, m_state, m_mousePosition, m_mouseHeld);
 
 	if (isBossFight() && m_state.phase == Phase::Fighting)
 	{
@@ -280,6 +280,7 @@ Game::Game(RNG& rng) :
 	m_hud(m_font, m_state.player),
 	m_bossCountdown(m_font),
 	m_smokeAnimation(m_textures),
+	m_mouseHeld(false),
 	m_background(m_textures.get("textures/backgrounds/beach.png"))
 {
 	centreEnemy();
@@ -300,6 +301,7 @@ void Game::update()
 
 	//mouse position is polled once per frame
 	m_mousePosition = sf::Vector2f(sf::Mouse::getPosition(m_window));
+	m_mouseHeld = m_window.hasFocus() && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
 
 	polledEvents();
 
@@ -309,6 +311,7 @@ void Game::update()
 		updateCombat(dt);
 		updateAnimator(dt);
 		updateCoins(dt);
+		m_hud.update(dt);
 	}
 }
 

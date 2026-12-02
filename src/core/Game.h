@@ -44,6 +44,7 @@ private:
 	SmokeAnimation m_smokeAnimation;
 
 	sf::Vector2f m_mousePosition;
+	bool m_mouseHeld; //whether the left mouse button is held, for the pressed look of buttons
 
 	sf::Sprite m_background;
 

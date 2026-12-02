@@ -45,9 +45,9 @@ Responsibilities are split by folder. Rules and state know nothing about SFML dr
 | Folder | Role |
 |---|---|
 | `src/state/` | Plain data, the single source of truth: `PlayerState` (damage, coins, upgradeCost), `EnemyState` (a pointer to an `EnemyType` plus current hp), `GameState` (player, enemy, `Phase`, killCount, bossTimeLeft). |
-| `src/content/` | Game data in C++: `EnemyType` (the definition struct) and `EnemyData.h` (`content::regularEnemy`, `content::boss`). |
+| `src/content/` | Game data in C++: `EnemyType` (the definition struct) and `EnemyData.h` (`content::regularEnemy`, `content::boss`). Title screen look: `TitleStyle.h` and `TitleData.h`. Shared button look: `ButtonStyle.h` and `ButtonData.h`. |
 | `src/rules/` | Free functions in `namespace rules`, each taking only the state it needs: `Combat` (`clickDamage`, `hitEnemy`, `rollCoinDrop`, `collectCoin`), `Upgrades` (`tryBuyDamageUpgrade`), `BossTimer` (`updateBossTimer`, `retreat`), `Spawning` (`startingState`, `spawnEnemy`, `finishDeath`, `finishEscape`). |
-| `src/view/` | Drawing: `TextureCache`, `EnemyView`, `HudView` (coins, damage, upgrade cost, buttons), `HpBarView`, `BossCountdownView`, `Button`, `DeathAnimation`, `SmokeAnimation`, `NumberFormat` (`formatNumber`). Views read `GameState` every frame. |
+| `src/view/` | Drawing: `TextureCache`, `EnemyView`, `HudView` (coins, damage, upgrade cost, buttons), `HpBarView`, `BossCountdownView`, `Button` (the one styled button, used by both the title screen and the HUD), `RoundedRectangleShape` (the shape `Button` draws with), `TitleScreenView`, `DeathAnimation`, `SmokeAnimation`, `NumberFormat` (`formatNumber`). Views read `GameState` every frame. |
 | `src/entities/` | `Coin`, which owns its own movement and state (it predates the refactor). |
 | `src/core/` | `Game` (window, loop, input routing, wiring), `RNG` (shared random generator), `Level` (an empty stub; see below). |
 

@@ -3,9 +3,14 @@
 
 namespace rules
 {
+	bool canBuyDamageUpgrade(const PlayerState& player)
+	{
+		return player.coins >= player.upgradeCost;
+	}
+
 	bool tryBuyDamageUpgrade(PlayerState& player)
 	{
-		if (player.coins >= player.upgradeCost)
+		if (canBuyDamageUpgrade(player))
 		{
 			player.damage *= 2.0;
 			player.coins -= player.upgradeCost;

@@ -1,6 +1,5 @@
 #include "stdafx.h"
 #include "view/TitleScreenView.h"
-#include "view/RoundedRectangleShape.h"
 
 //private init functions
 void TitleScreenView::initVariables()
@@ -9,7 +8,17 @@ void TitleScreenView::initVariables()
 	m_buttonLabels = {"Resume", "Games", "Exit"};
 
 	m_titleTop = 40.f;
-	m_shadowLayerGrow = 1.f;
+}
+
+void TitleScreenView::initButtons()
+{
+	for (std::size_t i = 0; i < m_buttonLabels.size(); i++)
+	{
+		const sf::FloatRect rect = getButtonRect(i);
+		m_buttons.emplace_back(rect.position.x, rect.position.y, rect.size.x, rect.size.y,
+			content::titleStyle.buttonCornerRadius, content::titleStyle.buttonShadowOffset,
+			m_buttonLabels[i], m_regularFont, content::titleStyle.buttonTextSize);
+	}
 }
 
 //private functions
@@ -36,75 +45,12 @@ std::optional<TitleScreenView::Target> TitleScreenView::getTargetAt(const sf::Ve
 	const Target all[] = {Target::Resume, Target::Games, Target::Exit};
 	for (Target target : all)
 	{
-		if (getButtonRect(static_cast<std::size_t>(target)).contains(pos))
+		if (m_buttons[static_cast<std::size_t>(target)].isMouseOver(pos))
 		{
 			return target;
 		}
 	}
 	return std::nullopt;
-}
-
-void TitleScreenView::drawButton(sf::RenderTarget& target, std::size_t index, const sf::Vector2f& mousePos,
-	bool resumeEnabled) const
-{
-	const TitleStyle& style = content::titleStyle;
-	const Target buttonTarget = static_cast<Target>(index);
-	const sf::FloatRect rect = getButtonRect(index);
-	const bool disabled = (buttonTarget == Target::Resume && !resumeEnabled);
-
-	//state: pressed needs the press to have started here and the mouse to still be over it
-	const bool hovered = !disabled && rect.contains(mousePos);
-	const bool pressed = hovered && m_pressed.has_value() && *m_pressed == buttonTarget;
-
-	//shadow stays at the rest position, soft shadows stack layers that grow a little
-	if (style.shadowOffset > 0.f)
-	{
-		sf::Color shadowColor = style.shadowColor;
-		shadowColor.a = static_cast<std::uint8_t>(shadowColor.a / style.shadowLayers);
-		for (int layer = 0; layer < style.shadowLayers; layer++)
-		{
-			const float grow = static_cast<float>(layer) * m_shadowLayerGrow;
-			RoundedRectangleShape shadow(rect.size + sf::Vector2f(grow * 2.f, grow * 2.f),
-				style.cornerRadius + grow);
-			shadow.setPosition({rect.position.x - grow, rect.position.y + style.shadowOffset - grow});
-			shadow.setFillColor(shadowColor);
-			target.draw(shadow);
-		}
-	}
-
-	//body, moved by state
-	float lift = 0.f;
-	sf::Color fill = style.fillColor;
-	sf::Color textColor = style.textColor;
-	if (disabled)
-	{
-		fill = style.disabledFillColor;
-		textColor = style.disabledTextColor;
-	}
-	else if (pressed)
-	{
-		lift = -style.pressSink;
-		fill = style.pressedFillColor;
-	}
-	else if (hovered)
-	{
-		lift = style.hoverLift;
-		fill = style.hoverFillColor;
-	}
-	const sf::Vector2f position(rect.position.x, rect.position.y - lift);
-
-	RoundedRectangleShape body(rect.size, style.cornerRadius);
-	body.setPosition(position);
-	body.setFillColor(fill);
-	target.draw(body);
-
-	//label centred in the button
-	sf::Text label(m_regularFont, m_buttonLabels[index], style.textSize);
-	label.setFillColor(textColor);
-	const sf::FloatRect textBounds = label.getLocalBounds();
-	label.setOrigin(textBounds.position + textBounds.size / 2.f);
-	label.setPosition(position + rect.size / 2.f);
-	target.draw(label);
 }
 
 //constructors
@@ -115,6 +61,7 @@ TitleScreenView::TitleScreenView(const sf::Vector2u& windowSize)
 	m_windowHeight(static_cast<float>(windowSize.y))
 {
 	initVariables();
+	initButtons();
 }
 
 //getters
@@ -177,6 +124,9 @@ void TitleScreenView::render(sf::RenderTarget& target, const sf::Vector2f& mouse
 
 	for (std::size_t i = 0; i < m_buttonLabels.size(); i++)
 	{
-		drawButton(target, i, mousePos, resumeEnabled);
+		const Target buttonTarget = static_cast<Target>(i);
+		const bool enabled = !(buttonTarget == Target::Resume && !resumeEnabled);
+		const bool held = m_pressed.has_value() && *m_pressed == buttonTarget;
+		m_buttons[i].render(target, mousePos, enabled, held);
 	}
 }

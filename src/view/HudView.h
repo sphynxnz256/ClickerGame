@@ -13,6 +13,23 @@ private:
 	std::optional<Button> m_upgradeButton;
 	std::optional<Button> m_retreatButton;
 
+	float m_buttonWidth;
+	float m_buttonHeight;
+	unsigned m_buttonTextSize;
+	float m_buttonCornerRadius;
+	float m_buttonShadowOffset;
+
+	//whether the retreat button was clickable (a boss fight in progress) last frame
+	bool m_retreatWasClickable;
+
+	//seconds the retreat button stays drawn after the press ends, so it can pop back up
+	float m_retreatSettleTime;
+	float m_retreatSettleLeft;
+
+	//whether a press was being held on the retreat button last frame
+	bool m_retreatHolding;
+
+	void initVariables();
 	void updateText(const PlayerState& player);
 
 public:
@@ -20,5 +37,7 @@ public:
 
 	bool upgradeButtonContains(const sf::Vector2f& pos);
 	bool retreatButtonContains(const sf::Vector2f& pos);
-	void render(sf::RenderTarget& target, const GameState& state, const sf::Vector2f& mousePos);
+	void update(float dt);
+	void render(sf::RenderTarget& target, const GameState& state, const sf::Vector2f& mousePos,
+		bool mouseHeld);
 };

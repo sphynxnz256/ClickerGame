@@ -181,3 +181,19 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** Resume always enabled, or the view keeping its own copy of the flag.
 - **Why:** Resume only makes sense when there is a game to go back to, and one owner for that fact means the screen can't disagree with the game. It also lets the whole cycle (title, game, title, game) work before saving exists.
 - **My thinking:** Once there are saved games, Resume should resume whichever game was played last, even after the player exits and starts the game again. Until then it is rigged to the game in memory. The Games button starting the game directly is also temporary, until the slot list exists.
+
+## One button for the whole game (2026-12-02)
+- **Chose:** A single `Button` class draws every button in the game (title screen and HUD) with one shared look in `content/ButtonData.h`: colours for idle, hover, pressed and disabled, the shadow colour and layer count, the hover lift and the press sink. Each place that creates a button passes in the things that differ: position, size, label, font, text size, corner radius and shadow size. The title screen uses Crimson Text at larger sizes, and the HUD uses arial at 100x30 with a smaller radius and shadow.
+- **Instead of:** Two separate button implementations (the old plain grey HUD `Button` and the title screen drawing its own), a shadow and radius that are fixed in the shared look, or radius and shadow scaling automatically from the button height.
+- **Why:** All buttons look and animate the same, and there is one place to change the look. Radius and shadow are passed in so a small button can have a smaller radius and shadow than a big one, chosen where the button is made. `RoundedRectangleShape` stays a separate class: it is a drawing piece `Button` uses, like the old `Button` used a rectangle shape.
+- **My thinking:** I wanted my buttons all to look the same, and the only differences should be font and size. I never liked the old HUD buttons, and I really like how the title screen buttons work.
+
+## Upgrade button greys out when unaffordable; pressed look from held mouse (2026-12-02)
+- **Chose:** The Upgrade button is drawn with the disabled look when the player cannot afford the upgrade, using one rule, `rules::canBuyDamageUpgrade`, shared with the purchase. The hover cost text still shows. HUD buttons get the pressed look while the left mouse button is held over them: `Game` polls the held state once per frame next to the mouse position (only while the window has focus) and passes it to the HUD.
+- **Instead of:** Leaving the button looking the same whether or not you can afford it, or tracking presses with events for the HUD.
+- **Why:** The greyed-out button tells the player at a glance whether they have enough coins. The held state is only for the look; game clicks still act on press from events, as decided earlier. Sharing one rule means the button and the purchase cannot disagree.
+- **My thinking:** The disabled look is a great signal to the player about whether they can afford the upgrade.
+- **Also:** The button remembers that a press started on it and keeps the pressed look until release, even if the purchase has just disabled it, so a click always looks like a press and release, and dragging onto a button with the mouse held no longer makes it look pressed.
+- **Also:** The disabled fill is a muted grey that is not darker than the pressed fill, so a disabled button does not look pushed in.
+- **Also:** The Retreat button stays drawn for a short fixed time after the mouse is released (`m_retreatSettleTime` in `HudView`, counted down with the frame `dt`), so it visibly pops back up before it is hidden.
+- **Also:** A new press on the Retreat button is ignored during its short pause, so clicking repeatedly cannot keep an already-used button animating.

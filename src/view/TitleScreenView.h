@@ -1,6 +1,7 @@
 #pragma once
 
 #include "content/TitleData.h"
+#include "view/Button.h"
 
 //the title screen: the game title and a centred list of buttons
 class TitleScreenView
@@ -18,15 +19,14 @@ private:
 	float m_windowWidth;
 	float m_windowHeight;
 	float m_titleTop;
-	float m_shadowLayerGrow; //pixels each extra shadow layer grows on every side
+
+	std::vector<Button> m_buttons;
 
 	void initVariables();
+	void initButtons();
 
 	sf::FloatRect getButtonRect(std::size_t index) const;
 	std::optional<Target> getTargetAt(const sf::Vector2f& pos) const;
-
-	void drawButton(sf::RenderTarget& target, std::size_t index, const sf::Vector2f& mousePos,
-		bool resumeEnabled) const;
 
 public:
 	//what the game should do after a button fires
