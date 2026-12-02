@@ -197,3 +197,15 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Also:** The disabled fill is a muted grey that is not darker than the pressed fill, so a disabled button does not look pushed in.
 - **Also:** The Retreat button stays drawn for a short fixed time after the mouse is released (`m_retreatSettleTime` in `HudView`, counted down with the frame `dt`), so it visibly pops back up before it is hidden.
 - **Also:** A new press on the Retreat button is ignored during its short pause, so clicking repeatedly cannot keep an already-used button animating.
+
+## Look values live in the class that uses them; no single-use structs (2026-12-02)
+- **Chose:** The button look moved into `Button` as private members set in `initVariables()`, and the title screen look into `TitleScreenView` the same way. `ButtonStyle.h`, `ButtonData.h`, `TitleStyle.h` and `TitleData.h` were deleted.
+- **Instead of:** A style struct plus a data constant in `content/` (the `EnemyData` pattern).
+- **Why:** Each look had exactly one user, so the struct and its data file added two files and an include chain for no benefit. That pattern fits enemies because several enemy types share one shape. If a second look or a second user ever appears, it can be split out then.
+- **My thinking:** We should never make a struct like this if it is only used in one place, and I don't want to assume there will be a use for it later. If we need to split things up later we can, but if there is only one purpose, don't over-engineer for a future that may not happen.
+
+## Buttons update once a frame; drawing changes nothing (2026-12-02)
+- **Chose:** `Button`, `HudView` and `TitleScreenView` each have an `update` that works out the state (hover, pressed, disabled, what is visible) once per frame, and a `render` that only draws. `Game::update` calls the updates and `Game::render` only the renders.
+- **Instead of:** Working out the state inside `render`.
+- **Why:** Drawing should not change anything. It also fixes a stale-state edge case: a hidden button (the Retreat button) is still updated every frame, so it never misses the start of a press when it reappears. A shadow with no layers is skipped, so it can never divide by zero.
+- **My thinking:** I wanted the render step to only draw, and the divide-by-zero case fixed.

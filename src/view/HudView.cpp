@@ -17,6 +17,8 @@ void HudView::initVariables()
 	m_retreatSettleTime = 0.12f;
 	m_retreatSettleLeft = 0.f;
 	m_retreatHolding = false;
+	m_retreatVisible = false;
+	m_showUpgradeCost = false;
 }
 
 //private functions
@@ -81,30 +83,21 @@ bool HudView::retreatButtonContains(const sf::Vector2f& pos)
 	return m_retreatButton->isMouseOver(pos);
 }
 
-void HudView::update(float dt)
+void HudView::update(float dt, const GameState& state, const sf::Vector2f& mousePos,
+	bool mouseHeld)
 {
 	if (m_retreatSettleLeft > 0.f)
 	{
 		m_retreatSettleLeft -= dt;
 	}
-}
 
-void HudView::render(sf::RenderTarget& target, const GameState& state, const sf::Vector2f& mousePos,
-	bool mouseHeld)
-{
 	updateText(state.player);
 
-	target.draw(m_coinsText);
-	target.draw(m_damageText);
-
-	m_upgradeButton->render(target, mousePos, rules::canBuyDamageUpgrade(state.player), mouseHeld);
-	if (m_upgradeButton->isMouseOver(mousePos))
-	{
-		target.draw(m_upgradeCostText);
-	}
+	m_upgradeButton->update(mousePos, rules::canBuyDamageUpgrade(state.player), mouseHeld);
+	m_showUpgradeCost = m_upgradeButton->isMouseOver(mousePos);
 
 	//keep the retreat button while a press on it is held and briefly after, so it pops back up
-	bool bossFighting = state.enemy.type->isBoss && state.phase == Phase::Fighting;
+	const bool bossFighting = state.enemy.type->isBoss && state.phase == Phase::Fighting;
 	//the press frame already has the phase changed by Game::handleClick, so last frame's state
 	//makes the press valid; a press during the settle pause is not valid
 	const bool pressable = bossFighting || m_retreatWasClickable || m_retreatHolding;
@@ -113,11 +106,25 @@ void HudView::render(sf::RenderTarget& target, const GameState& state, const sf:
 	{
 		m_retreatSettleLeft = m_retreatSettleTime;
 	}
-	bool retreatVisible = bossFighting || holding || m_retreatSettleLeft > 0.f;
-	if (retreatVisible)
-	{
-		m_retreatButton->render(target, mousePos, true, mouseHeld && pressable);
-	}
+	m_retreatVisible = bossFighting || holding || m_retreatSettleLeft > 0.f;
+	m_retreatButton->update(mousePos, true, mouseHeld && pressable);
 	m_retreatWasClickable = bossFighting;
 	m_retreatHolding = holding;
+}
+
+void HudView::render(sf::RenderTarget& target) const
+{
+	target.draw(m_coinsText);
+	target.draw(m_damageText);
+
+	m_upgradeButton->render(target);
+	if (m_showUpgradeCost)
+	{
+		target.draw(m_upgradeCostText);
+	}
+
+	if (m_retreatVisible)
+	{
+		m_retreatButton->render(target);
+	}
 }

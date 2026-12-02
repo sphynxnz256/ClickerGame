@@ -29,6 +29,10 @@ private:
 	//whether a press was being held on the retreat button last frame
 	bool m_retreatHolding;
 
+	//what render draws, worked out by update
+	bool m_retreatVisible;
+	bool m_showUpgradeCost;
+
 	void initVariables();
 	void updateText(const PlayerState& player);
 
@@ -37,7 +41,6 @@ public:
 
 	bool upgradeButtonContains(const sf::Vector2f& pos);
 	bool retreatButtonContains(const sf::Vector2f& pos);
-	void update(float dt);
-	void render(sf::RenderTarget& target, const GameState& state, const sf::Vector2f& mousePos,
-		bool mouseHeld);
+	void update(float dt, const GameState& state, const sf::Vector2f& mousePos, bool mouseHeld);
+	void render(sf::RenderTarget& target) const;
 };

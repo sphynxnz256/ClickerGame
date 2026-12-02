@@ -33,7 +33,8 @@ private:
 	GameState m_state;
 	sf::Font m_font;
 	Screen m_screen;
-	bool m_gameInProgress; //for now the one game in memory; once saving exists, a saved game is loaded
+	//for now the one game in memory; once saving exists, a saved game is loaded
+	bool m_gameInProgress;
 	TitleScreenView m_titleScreen;
 	EnemyView m_enemyView;
 	HudView m_hud;

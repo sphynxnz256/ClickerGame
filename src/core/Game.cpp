@@ -259,7 +259,7 @@ void Game::renderUI()
 		m_hpBar.render(m_window, m_state.enemy, windowWidth, enemyTop);
 	}
 
-	m_hud.render(m_window, m_state, m_mousePosition, m_mouseHeld);
+	m_hud.render(m_window);
 
 	if (isBossFight() && m_state.phase == Phase::Fighting)
 	{
@@ -305,13 +305,18 @@ void Game::update()
 
 	polledEvents();
 
+	if (m_screen == Screen::Title)
+	{
+		m_titleScreen.update(m_mousePosition, m_gameInProgress);
+	}
+
 	//the game is paused while on the title screen
 	if (m_screen == Screen::Playing)
 	{
 		updateCombat(dt);
 		updateAnimator(dt);
 		updateCoins(dt);
-		m_hud.update(dt);
+		m_hud.update(dt, m_state, m_mousePosition, m_mouseHeld);
 	}
 }
 
@@ -320,7 +325,7 @@ void Game::render()
 	if (m_screen == Screen::Title)
 	{
 		m_window.clear(m_titleScreen.getBackgroundColor());
-		m_titleScreen.render(m_window, m_mousePosition, m_gameInProgress);
+		m_titleScreen.render(m_window);
 		m_window.display();
 		return;
 	}
