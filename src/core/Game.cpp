@@ -16,15 +16,86 @@ void Game::polledEvents()
 		{
 			if (pressed->button == sf::Mouse::Button::Left)
 			{
-				handleClick(sf::Vector2f(static_cast<float>(pressed->position.x),
-					static_cast<float>(pressed->position.y)));
+				const sf::Vector2f clickPos(static_cast<float>(pressed->position.x),
+					static_cast<float>(pressed->position.y));
+				if (m_screen == Screen::Title)
+				{
+					m_titleScreen.handlePress(clickPos, m_gameInProgress);
+				}
+				else
+				{
+					handleClick(clickPos);
+				}
 			}
+		}
+		else if (const auto* released = event->getIf<sf::Event::MouseButtonReleased>())
+		{
+			if (released->button == sf::Mouse::Button::Left)
+			{
+				const sf::Vector2f releasePos(static_cast<float>(released->position.x),
+					static_cast<float>(released->position.y));
+				if (m_screen == Screen::Title)
+				{
+					const TitleScreenView::Action action = m_titleScreen.handleRelease(releasePos);
+					if (action == TitleScreenView::Action::Games)
+					{
+						m_gameInProgress = true;
+						m_screen = Screen::Playing;
+					}
+					else if (action == TitleScreenView::Action::Resume)
+					{
+						m_screen = Screen::Playing;
+					}
+					else if (action == TitleScreenView::Action::Exit)
+					{
+						m_window.close();
+					}
+				}
+				else if (m_hud.handleRelease(releasePos))
+				{
+					openTitleScreen();
+				}
+			}
+		}
+		else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+		{
+			//esc toggles between the title screen and the game
+			if (key->code == sf::Keyboard::Key::Escape)
+			{
+				if (m_screen == Screen::Playing)
+				{
+					openTitleScreen();
+				}
+				else if (m_gameInProgress)
+				{
+					m_screen = Screen::Playing;
+				}
+			}
+		}
+		else if (event->is<sf::Event::FocusLost>())
+		{
+			//a release outside the window would never arrive
+			m_titleScreen.cancelPress();
+			m_hud.cancelPress();
 		}
 	}
 }
 
+void Game::openTitleScreen()
+{
+	m_screen = Screen::Title;
+	m_titleScreen.cancelPress();
+	m_hud.cancelPress();
+}
+
 void Game::handleClick(sf::Vector2f clickPos)
 {
+	//the menu button fires on release, so the press is only recorded here
+	if (m_hud.handlePress(clickPos))
+	{
+		return;
+	}
+
 	//first match wins
 	if (m_hud.upgradeButtonContains(clickPos))
 	{
@@ -83,8 +154,9 @@ void Game::dropCoins(int coinCount, sf::Vector2f coinStart)
 {
 	for (int i = 0; i < coinCount; i++)
 	{
-		Coin tempCoin(m_rng, m_window.getSize(), m_textures.get("textures/coin.png"), coinStart);
-		m_coinsVector.push_back(Coin(tempCoin));
+		//built in place inside the vector, so there is only one Coin
+		m_coinsVector.emplace_back(m_rng, m_window.getSize(),
+			m_textures.get("textures/coin.png"), coinStart);
 	}
 }
 
@@ -213,7 +285,7 @@ void Game::renderUI()
 		m_hpBar.render(m_window, m_state.enemy, windowWidth, enemyTop);
 	}
 
-	m_hud.render(m_window, m_state, m_mousePosition);
+	m_hud.render(m_window);
 
 	if (isBossFight() && m_state.phase == Phase::Fighting)
 	{
@@ -227,10 +299,14 @@ Game::Game(RNG& rng) :
 	m_window(sf::VideoMode({800, 600}), "Clicker Game", sf::Style::Close | sf::Style::Titlebar),
 	m_state(rules::startingState()),
 	m_font("fonts/arial.ttf"),
+	m_screen(Screen::Title),
+	m_gameInProgress(false),
+	m_titleScreen(m_window.getSize()),
 	m_enemyView(*m_state.enemy.type, m_rng, m_textures),
-	m_hud(m_font, m_state.player),
+	m_hud(m_font, m_state.player, m_window.getSize()),
 	m_bossCountdown(m_font),
 	m_smokeAnimation(m_textures),
+	m_mouseHeld(false),
 	m_background(m_textures.get("textures/backgrounds/beach.png"))
 {
 	centreEnemy();
@@ -251,15 +327,35 @@ void Game::update()
 
 	//mouse position is polled once per frame
 	m_mousePosition = sf::Vector2f(sf::Mouse::getPosition(m_window));
+	m_mouseHeld = m_window.hasFocus() && sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
 
 	polledEvents();
-	updateCombat(dt);
-	updateAnimator(dt);
-	updateCoins(dt);
+
+	if (m_screen == Screen::Title)
+	{
+		m_titleScreen.update(m_mousePosition, m_gameInProgress);
+	}
+
+	//the game is paused while on the title screen
+	if (m_screen == Screen::Playing)
+	{
+		updateCombat(dt);
+		updateAnimator(dt);
+		updateCoins(dt);
+		m_hud.update(dt, m_state, m_mousePosition, m_mouseHeld);
+	}
 }
 
 void Game::render()
 {
+	if (m_screen == Screen::Title)
+	{
+		m_window.clear(m_titleScreen.getBackgroundColor());
+		m_titleScreen.render(m_window);
+		m_window.display();
+		return;
+	}
+
 	m_window.clear();
 
 	//draw game

@@ -34,8 +34,10 @@ add_executable(ClickerGame
     src/view/HpBarView.cpp
     src/view/HudView.cpp
     src/view/NumberFormat.cpp
+    src/view/RoundedRectangleShape.cpp
     src/view/SmokeAnimation.cpp
     src/view/TextureCache.cpp
+    src/view/TitleScreenView.cpp
 )
 
 target_precompile_headers(ClickerGame PRIVATE src/stdafx.h)

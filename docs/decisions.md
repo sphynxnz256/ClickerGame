@@ -110,3 +110,109 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** The quadratic Bezier curve to a random landing spot, a Bezier with a corrected control point, per-frame physics that adds velocity each frame, or choosing the landing spot first.
 - **Why:** The sideways movement has one direction, so the path can never curve back on itself. The ranges were checked over every whole-number speed and angle with the 800x600 window, the enemy centred and a coin 56 px wide: the farthest landing is 304 px from the centre against 352 px of room, the highest rise is 96 px, and flights last 0.57-0.79 s. Tuned from a first set (350-550 px/s, 30-150 degrees, 1800 px/s^2) after play-testing, to get a higher arc and a slightly quicker flight. Choosing the launch (not the landing spot) gives different arcs for different coins. No clamp is needed, and there is no bounce.
 - **My thinking:** Forcing a landing spot might not look good with projectile motion, so I chose to randomise the launch angle and speed instead, with ranges picked so coins never leave the screen or hit its sides. If the window size, the enemy position or the coin size changes, the ranges need rechecking.
+
+## Kills before the boss live on the boss's type (2026-11-27)
+- **Chose:** `EnemyType::killsToSpawn` (10 on `content::boss`, 0 on the regular enemy). `rules::finishDeath` reads it from `content::boss`.
+- **Instead of:** A file-level `killsPerBoss` constant in `Spawning.cpp`, or a value in `GameState`.
+- **Why:** It is data about the boss, so it sits with the boss like `timeLimit` does, and a different boss can have its own number later. It is not state, because it never changes while playing.
+
+## Coins are built in place with emplace_back (2026-11-27)
+- **Chose:** `m_coinsVector.emplace_back(...)` in `Game::dropCoins`, passing the `Coin` constructor arguments.
+- **Instead of:** Building a temporary `Coin` and copying it in (the old code), or `push_back(Coin(...))`.
+- **Why:** `emplace_back` constructs the coin directly inside the vector, so there is exactly one `Coin` and no copy or move. It is the standard C++11 idiom for adding a new element.
+- **My thinking:** There should be only one instance of one coin, never several copies of the same coin.
+
+## EnemyTypes.h renamed to EnemyData.h (2026-11-27)
+- **Chose:** `content/EnemyData.h` for the enemy objects (`content::regularEnemy`, `content::boss`). `EnemyType.h` keeps the struct definition.
+- **Instead of:** Keeping `EnemyTypes.h`, which differs from `EnemyType.h` by one letter.
+- **Why:** The two files do different jobs (the shape of an enemy vs the actual enemies), and names that differ by one letter were easy to confuse.
+- **My thinking:** I kept mixing the two files up.
+
+## Enemy data: one value per line with field-name comments (2026-11-27)
+- **Chose:** In `EnemyData.h`, each value of an `EnemyType` goes on its own line with a `//fieldName` comment. The language stays C++17.
+- **Instead of:** C++20 designated initializers (`.hpMax = 250.0`), or assigning the fields by name in a helper function.
+- **Why:** The positional values were hard to match to the struct's fields. Designated initializers would make the names checked by the compiler, but they need `CMAKE_CXX_STANDARD` moved from 17 to 20, a project-wide change that is more than this problem needs. The comments are not checked by the compiler, so if the struct's fields are reordered the comments must be updated by hand.
+- **My thinking:** Moving the whole project to C++20 was more than I intended to change, so the comments will do.
+
+## Title screen is also the Esc menu; multiple autosaving game slots (2026-11-30)
+- **Chose:** One screen, reachable at any time, with Resume (only while a game is loaded, Esc also resumes), Games (a list of a few fixed slots) and Exit. Each slot holds one game and one save file. Saving is automatic: on a timer, when switching games, and on exit (the Exit button and the window X). Picking a slot loads it (an empty slot starts a new game); picking the loaded game just resumes. A slot can be deleted, after a warning and a second confirming click. A save is written to a temporary file and then renamed, so a crash can't corrupt it.
+- **Instead of:** A single autosaving game, unlimited named saves, or manual Save and Load buttons.
+- **Why:** Several slots allow separate playthroughs and safe experiments, and autosave means the player never has to think about saving. A fixed small number of slots keeps the screen simple. No manual Save button is needed, and a slot list replaces Load.
+- **My thinking:** I want something enjoyable and easy to use, and I'm open to either approach. Esc should return to the game too, and a button back to the title screen may come later.
+- **Not built yet:** this entry is the design. Only the visual title screen exists so far.
+
+## Title screen looks are data; the buttons are what vary (2026-11-30)
+- **Chose:** Each look is one `TitleStyle` entry in `content/TitleStyles.h`, drawn by one `TitleScreenView`. All looks share one layout (title on top, a centred vertical list of buttons on a solid colour) and one font (Crimson Text). What varies is the button: corner radius, border, fill, shadow, size, spacing, and its idle, hover, pressed and disabled looks. Text only varies in bold versus regular. All caps was tried and dropped. Disabled Resume is drawn in every look so that state can be judged.
+- **Instead of:** One class per look, or varying layouts, fonts and text effects at the same time.
+- **Why:** The looks are the same pieces with different values, which matches the enemy data approach. Changing one thing at a time makes the comparison meaningful. Underline, strike-through and glow don't belong on game buttons.
+- **My thinking:** I want to compare fonts too, but later. For now one font and only the button look, so I can see what works.
+
+## Menu buttons fire on release over the same button (2026-11-30)
+- **Chose:** The title screen tracks which button a press started on. A button looks pressed only while the mouse is still over it, and it fires only if the mouse is released over the same button.
+- **Instead of:** Firing on press, or polling the mouse button once per frame.
+- **Why:** It is the usual menu convention (you can slide off a button to cancel), and the pressed look needs to know where the press started. The in-game enemy click still acts on press.
+
+## Screen lives in Game, not GameState (2026-11-30)
+- **Chose:** `Screen { Title, Playing }` is declared in `core/Game.h` above the class, and the screen itself is a member of `Game`.
+- **Instead of:** Putting it in `GameState` next to `Phase`.
+- **Why:** The save file will store `GameState`, and which screen is showing is not part of a saved game.
+- **For now:** Esc flips between the title screen and the game, and the game is paused while the title screen is showing. This is temporary so the game can still be reached. Whether the real Esc menu pauses the game is still open.
+
+## One title screen look: "Vivid green 85" (2026-11-30)
+- **Chose:** The prototype looks were narrowed to one: dark green background, yellow-green buttons (hue about 85 degrees, saturation boosted) with radius 16, no border, a soft 4-layer shadow, a 1 px lift on hover and a 2 px sink when pressed, in regular Crimson Text. It is one constant, `content::titleStyle` in `content/TitleData.h`, with the struct in `content/TitleStyle.h`. The other 18 looks and the on-screen toggle were deleted.
+- **Instead of:** Keeping a list of looks with a toggle, or moving the values into `TitleScreenView` members.
+- **Why:** One look needs no list or switching code, and settings this look does not use (border, bold buttons, highlight strip) were removed instead of kept as knobs, because prototype code should not stay in the final code. Keeping the values as one data constant matches `EnemyData.h`, and it makes the look easy to tweak or replace later. The data file is named `TitleData.h` so it can't be confused with `TitleStyle.h` (the same one-letter problem as `EnemyTypes.h`).
+- **My thinking:** I'm not sure I'll stay with this green for ever, but it is closest to what I had in mind and gives me something to work with.
+
+## Title screen colours: cool slate grey (2026-12-02)
+- **Chose:** A neutral cool slate grey set for the title screen: background (22, 25, 30), buttons (64, 72, 84) with lighter hover and darker pressed, and light grey-blue text. Sizes, shape and shadow are unchanged.
+- **Instead of:** The "Vivid green 85" colours, pure grey, or warm stone grey.
+- **Why:** A more neutral base that won't need re-colouring as the game grows. A slight blue tint keeps it from looking flat the way pure grey can. All the colours are in `content/TitleData.h`, so changing them again is a one-file edit.
+- **My thinking:** I wanted to move to a more neutral colour set. Grey scale was the idea, and cool slate was the option I picked to try.
+
+## Title buttons report an action and Game reacts (2026-12-02)
+- **Chose:** `TitleScreenView::handleRelease` returns a small `Action` value (`None` or `Exit` for now). `Game` reads it and acts, so the Exit button calls `m_window.close()`, the same call the window's X button uses. A button only fires if the mouse is released over the same button that was pressed.
+- **Instead of:** Giving the view the window (or a callback) so it closes the game itself.
+- **Why:** The view stays self-contained and knows nothing about the window, which makes it easy to move when `Game` is split into smaller pieces later. Actions are added to the enum only when a button is wired, so there are no unused values.
+- **My thinking:** There is one window, so closing it ends the whole game. Saving on exit is left until saving exists.
+
+## Resume continues the last game; for now the one in memory (2026-12-02)
+- **Chose:** Resume is greyed out until a game exists, then returns to it. Games starts the game and marks it in progress, and Esc toggles between the title screen and the game (Esc on the title screen only returns to the game once one is in progress). `Game` owns the "game in progress" fact and passes it to the title view each frame. For now the game is the single one in memory.
+- **Instead of:** Resume always enabled, or the view keeping its own copy of the flag.
+- **Why:** Resume only makes sense when there is a game to go back to, and one owner for that fact means the screen can't disagree with the game. It also lets the whole cycle (title, game, title, game) work before saving exists.
+- **My thinking:** Once there are saved games, Resume should resume whichever game was played last, even after the player exits and starts the game again. Until then it is rigged to the game in memory. The Games button starting the game directly is also temporary, until the slot list exists.
+
+## One button for the whole game (2026-12-02)
+- **Chose:** A single `Button` class draws every button in the game (title screen and HUD) with one shared look in `content/ButtonData.h`: colours for idle, hover, pressed and disabled, the shadow colour and layer count, the hover lift and the press sink. Each place that creates a button passes in the things that differ: position, size, label, font, text size, corner radius and shadow size. The title screen uses Crimson Text at larger sizes, and the HUD uses arial at 100x30 with a smaller radius and shadow.
+- **Instead of:** Two separate button implementations (the old plain grey HUD `Button` and the title screen drawing its own), a shadow and radius that are fixed in the shared look, or radius and shadow scaling automatically from the button height.
+- **Why:** All buttons look and animate the same, and there is one place to change the look. Radius and shadow are passed in so a small button can have a smaller radius and shadow than a big one, chosen where the button is made. `RoundedRectangleShape` stays a separate class: it is a drawing piece `Button` uses, like the old `Button` used a rectangle shape.
+- **My thinking:** I wanted my buttons all to look the same, and the only differences should be font and size. I never liked the old HUD buttons, and I really like how the title screen buttons work.
+
+## Upgrade button greys out when unaffordable; pressed look from held mouse (2026-12-02)
+- **Chose:** The Upgrade button is drawn with the disabled look when the player cannot afford the upgrade, using one rule, `rules::canBuyDamageUpgrade`, shared with the purchase. The hover cost text still shows. HUD buttons get the pressed look while the left mouse button is held over them: `Game` polls the held state once per frame next to the mouse position (only while the window has focus) and passes it to the HUD.
+- **Instead of:** Leaving the button looking the same whether or not you can afford it, or tracking presses with events for the HUD.
+- **Why:** The greyed-out button tells the player at a glance whether they have enough coins. The held state is only for the look; game clicks still act on press from events, as decided earlier. Sharing one rule means the button and the purchase cannot disagree.
+- **My thinking:** The disabled look is a great signal to the player about whether they can afford the upgrade.
+- **Also:** The button remembers that a press started on it and keeps the pressed look until release, even if the purchase has just disabled it, so a click always looks like a press and release, and dragging onto a button with the mouse held no longer makes it look pressed.
+- **Also:** The disabled fill is a muted grey that is not darker than the pressed fill, so a disabled button does not look pushed in.
+- **Also:** The Retreat button stays drawn for a short fixed time after the mouse is released (`m_retreatSettleTime` in `HudView`, counted down with the frame `dt`), so it visibly pops back up before it is hidden.
+- **Also:** A new press on the Retreat button is ignored during its short pause, so clicking repeatedly cannot keep an already-used button animating.
+
+## Look values live in the class that uses them; no single-use structs (2026-12-02)
+- **Chose:** The button look moved into `Button` as private members set in `initVariables()`, and the title screen look into `TitleScreenView` the same way. `ButtonStyle.h`, `ButtonData.h`, `TitleStyle.h` and `TitleData.h` were deleted.
+- **Instead of:** A style struct plus a data constant in `content/` (the `EnemyData` pattern).
+- **Why:** Each look had exactly one user, so the struct and its data file added two files and an include chain for no benefit. That pattern fits enemies because several enemy types share one shape. If a second look or a second user ever appears, it can be split out then.
+- **My thinking:** We should never make a struct like this if it is only used in one place, and I don't want to assume there will be a use for it later. If we need to split things up later we can, but if there is only one purpose, don't over-engineer for a future that may not happen.
+
+## Buttons update once a frame; drawing changes nothing (2026-12-02)
+- **Chose:** `Button`, `HudView` and `TitleScreenView` each have an `update` that works out the state (hover, pressed, disabled, what is visible) once per frame, and a `render` that only draws. `Game::update` calls the updates and `Game::render` only the renders.
+- **Instead of:** Working out the state inside `render`.
+- **Why:** Drawing should not change anything. It also fixes a stale-state edge case: a hidden button (the Retreat button) is still updated every frame, so it never misses the start of a press when it reappears. A shadow with no layers is skipped, so it can never divide by zero.
+- **My thinking:** I wanted the render step to only draw, and the divide-by-zero case fixed.
+
+## Menu button on the game screen returns to the title screen (2026-12-03)
+- **Chose:** A "Menu" button in the bottom-right corner of the game screen, with the same `Button` look as the others. It fires when the mouse is released over the same button that was pressed. `HudView` records the press and reports the release, and `Game` goes back to the title screen through `openTitleScreen()`, which Esc also uses.
+- **Instead of:** Stacking it with Upgrade and Retreat on the left, or firing on press.
+- **Why:** It sits apart from the game buttons on the left, and in the bottom-right it does not have to line up with the text and buttons there. In the top-right it looked untidy: lined up with the text it did not work, and lined up with the buttons it left too much space above it. Firing on release lets the press animation finish, like the title screen buttons. Esc still works, but a player should not have to know about it.
+- **My thinking:** It is best practice not to assume the player knows to hit Esc. I first thought of bottom right, tried top right, and it did not line up with the left-hand elements, so it is now bottom right.
+- **Also:** A press that has started is forgotten when the title screen opens or the window loses focus (`cancelPress()` on the HUD and the title screen), because the release would never arrive and the button would be left half pressed.

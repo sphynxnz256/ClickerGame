@@ -5,7 +5,7 @@ C++17 clicker game using SFML 3.1.0. A solo, learning-focused project, being tur
 ## Git: the user is in control
 - **Never commit, push or merge.** That includes `git push origin --delete`, or anything else that changes GitHub. Give the user the command to run instead.
 - Creating local branches is fine and wanted.
-- After each task, stage the changes and suggest a commit message. The user reviews and commits.
+- After each task, stage the changes. **Do not suggest a commit message** until we have reviewed the code of that step together and the user is happy with both the changes and the review. The review covers only the changes since the last commit, not the whole session. Then suggest the message; the user commits.
 - Commit messages are a single message with no `Co-Authored-By` line. This overrides the default attribution.
 - Don't remind the user to push after each task. The user pushes the branch only at the end of a session or when they intend to merge it. Mention `git push` only at those points.
 - Use one long-running branch per big theme, with a micro commit per task. Don't open a PR per task or per session. Suggest a PR description only when the whole theme is done. Recommend "Create a merge commit", not squash.

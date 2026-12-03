@@ -1,6 +1,6 @@
 #pragma once
 
-#include "content/EnemyTypes.h"
+#include "content/EnemyData.h"
 #include "view/EnemyView.h"
 #include "rules/Combat.h"
 #include "rules/Upgrades.h"
@@ -15,6 +15,10 @@
 #include "core/RNG.h"
 #include "entities/Coin.h"
 #include "view/TextureCache.h"
+#include "view/TitleScreenView.h"
+
+//which screen is showing
+enum class Screen { Title, Playing };
 
 class Game
 {
@@ -28,6 +32,10 @@ private:
 
 	GameState m_state;
 	sf::Font m_font;
+	Screen m_screen;
+	//for now the one game in memory; once saving exists, a saved game is loaded
+	bool m_gameInProgress;
+	TitleScreenView m_titleScreen;
 	EnemyView m_enemyView;
 	HudView m_hud;
 	HpBarView m_hpBar;
@@ -37,6 +45,7 @@ private:
 	SmokeAnimation m_smokeAnimation;
 
 	sf::Vector2f m_mousePosition;
+	bool m_mouseHeld; //whether the left mouse button is held, for the pressed look of buttons
 
 	sf::Sprite m_background;
 
@@ -45,6 +54,7 @@ private:
 	//private update functions
 	void polledEvents();
 	void handleClick(sf::Vector2f clickPos);
+	void openTitleScreen();
 	void updateCombat(float dt);
 	void updateAnimator(float dt);
 	void updateCoins(float dt);
