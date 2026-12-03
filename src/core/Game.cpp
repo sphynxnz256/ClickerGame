@@ -30,23 +30,30 @@ void Game::polledEvents()
 		}
 		else if (const auto* released = event->getIf<sf::Event::MouseButtonReleased>())
 		{
-			if (released->button == sf::Mouse::Button::Left && m_screen == Screen::Title)
+			if (released->button == sf::Mouse::Button::Left)
 			{
 				const sf::Vector2f releasePos(static_cast<float>(released->position.x),
 					static_cast<float>(released->position.y));
-				const TitleScreenView::Action action = m_titleScreen.handleRelease(releasePos);
-				if (action == TitleScreenView::Action::Games)
+				if (m_screen == Screen::Title)
 				{
-					m_gameInProgress = true;
-					m_screen = Screen::Playing;
+					const TitleScreenView::Action action = m_titleScreen.handleRelease(releasePos);
+					if (action == TitleScreenView::Action::Games)
+					{
+						m_gameInProgress = true;
+						m_screen = Screen::Playing;
+					}
+					else if (action == TitleScreenView::Action::Resume)
+					{
+						m_screen = Screen::Playing;
+					}
+					else if (action == TitleScreenView::Action::Exit)
+					{
+						m_window.close();
+					}
 				}
-				else if (action == TitleScreenView::Action::Resume)
+				else if (m_hud.handleRelease(releasePos))
 				{
-					m_screen = Screen::Playing;
-				}
-				else if (action == TitleScreenView::Action::Exit)
-				{
-					m_window.close();
+					openTitleScreen();
 				}
 			}
 		}
@@ -57,8 +64,7 @@ void Game::polledEvents()
 			{
 				if (m_screen == Screen::Playing)
 				{
-					m_screen = Screen::Title;
-						m_titleScreen.cancelPress();
+					openTitleScreen();
 				}
 				else if (m_gameInProgress)
 				{
@@ -66,11 +72,30 @@ void Game::polledEvents()
 				}
 			}
 		}
+		else if (event->is<sf::Event::FocusLost>())
+		{
+			//a release outside the window would never arrive
+			m_titleScreen.cancelPress();
+			m_hud.cancelPress();
+		}
 	}
+}
+
+void Game::openTitleScreen()
+{
+	m_screen = Screen::Title;
+	m_titleScreen.cancelPress();
+	m_hud.cancelPress();
 }
 
 void Game::handleClick(sf::Vector2f clickPos)
 {
+	//the menu button fires on release, so the press is only recorded here
+	if (m_hud.handlePress(clickPos))
+	{
+		return;
+	}
+
 	//first match wins
 	if (m_hud.upgradeButtonContains(clickPos))
 	{
@@ -130,7 +155,8 @@ void Game::dropCoins(int coinCount, sf::Vector2f coinStart)
 	for (int i = 0; i < coinCount; i++)
 	{
 		//built in place inside the vector, so there is only one Coin
-		m_coinsVector.emplace_back(m_rng, m_window.getSize(), m_textures.get("textures/coin.png"), coinStart);
+		m_coinsVector.emplace_back(m_rng, m_window.getSize(),
+			m_textures.get("textures/coin.png"), coinStart);
 	}
 }
 
@@ -277,7 +303,7 @@ Game::Game(RNG& rng) :
 	m_gameInProgress(false),
 	m_titleScreen(m_window.getSize()),
 	m_enemyView(*m_state.enemy.type, m_rng, m_textures),
-	m_hud(m_font, m_state.player),
+	m_hud(m_font, m_state.player, m_window.getSize()),
 	m_bossCountdown(m_font),
 	m_smokeAnimation(m_textures),
 	m_mouseHeld(false),

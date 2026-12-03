@@ -12,12 +12,17 @@ private:
 
 	std::optional<Button> m_upgradeButton;
 	std::optional<Button> m_retreatButton;
+	std::optional<Button> m_menuButton;
 
 	float m_buttonWidth;
 	float m_buttonHeight;
 	unsigned m_buttonTextSize;
 	float m_buttonCornerRadius;
 	float m_buttonShadowOffset;
+	float m_menuButtonMargin; //distance from the bottom and right edges
+
+	//a press started on the menu button and has not been released
+	bool m_menuPressed;
 
 	//whether the retreat button was clickable (a boss fight in progress) last frame
 	bool m_retreatWasClickable;
@@ -37,10 +42,17 @@ private:
 	void updateText(const PlayerState& player);
 
 public:
-	HudView(const sf::Font& font, const PlayerState& player);
+	HudView(const sf::Font& font, const PlayerState& player, const sf::Vector2u& windowSize);
 
 	bool upgradeButtonContains(const sf::Vector2f& pos);
 	bool retreatButtonContains(const sf::Vector2f& pos);
+
+	//true means the press belongs to the menu button
+	bool handlePress(const sf::Vector2f& pos);
+	//true when the release is over the menu button that the press started on
+	bool handleRelease(const sf::Vector2f& pos);
+	//forget a press that started on the menu button, for when its release will not arrive
+	void cancelPress();
 	void update(float dt, const GameState& state, const sf::Vector2f& mousePos, bool mouseHeld);
 	void render(sf::RenderTarget& target) const;
 };

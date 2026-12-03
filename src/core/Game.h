@@ -54,6 +54,7 @@ private:
 	//private update functions
 	void polledEvents();
 	void handleClick(sf::Vector2f clickPos);
+	void openTitleScreen();
 	void updateCombat(float dt);
 	void updateAnimator(float dt);
 	void updateCoins(float dt);

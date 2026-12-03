@@ -13,6 +13,8 @@ void HudView::initVariables()
 	m_buttonTextSize = 20;
 	m_buttonCornerRadius = 5.f;
 	m_buttonShadowOffset = 2.5f;
+	m_menuButtonMargin = 20.f;
+	m_menuPressed = false;
 	m_retreatWasClickable = false;
 	m_retreatSettleTime = 0.12f;
 	m_retreatSettleLeft = 0.f;
@@ -30,7 +32,8 @@ void HudView::updateText(const PlayerState& player)
 }
 
 //constructor
-HudView::HudView(const sf::Font& font, const PlayerState& player)
+HudView::HudView(const sf::Font& font, const PlayerState& player,
+	const sf::Vector2u& windowSize)
 	: m_coinsText(font), m_damageText(font), m_upgradeCostText(font)
 {
 	initVariables();
@@ -70,6 +73,12 @@ HudView::HudView(const sf::Font& font, const PlayerState& player)
 		+ m_upgradeCostText.getGlobalBounds().size.y + 10.f;
 	m_retreatButton.emplace(retreatX, retreatY, m_buttonWidth, m_buttonHeight,
 		m_buttonCornerRadius, m_buttonShadowOffset, "Retreat", font, m_buttonTextSize);
+
+	//creates a menu button in the bottom-right corner for returning to the title screen
+	float menuX = windowSize.x - m_buttonWidth - m_menuButtonMargin;
+	float menuY = windowSize.y - m_buttonHeight - m_menuButtonMargin;
+	m_menuButton.emplace(menuX, menuY, m_buttonWidth, m_buttonHeight,
+		m_buttonCornerRadius, m_buttonShadowOffset, "Menu", font, m_buttonTextSize);
 }
 
 //public functions
@@ -81,6 +90,24 @@ bool HudView::upgradeButtonContains(const sf::Vector2f& pos)
 bool HudView::retreatButtonContains(const sf::Vector2f& pos)
 {
 	return m_retreatButton->isMouseOver(pos);
+}
+
+bool HudView::handlePress(const sf::Vector2f& pos)
+{
+	m_menuPressed = m_menuButton->isMouseOver(pos);
+	return m_menuPressed;
+}
+
+bool HudView::handleRelease(const sf::Vector2f& pos)
+{
+	const bool fired = m_menuPressed && m_menuButton->isMouseOver(pos);
+	m_menuPressed = false;
+	return fired;
+}
+
+void HudView::cancelPress()
+{
+	m_menuPressed = false;
 }
 
 void HudView::update(float dt, const GameState& state, const sf::Vector2f& mousePos,
@@ -110,6 +137,8 @@ void HudView::update(float dt, const GameState& state, const sf::Vector2f& mouse
 	m_retreatButton->update(mousePos, true, mouseHeld && pressable);
 	m_retreatWasClickable = bossFighting;
 	m_retreatHolding = holding;
+
+	m_menuButton->update(mousePos, true, mouseHeld);
 }
 
 void HudView::render(sf::RenderTarget& target) const
@@ -127,4 +156,6 @@ void HudView::render(sf::RenderTarget& target) const
 	{
 		m_retreatButton->render(target);
 	}
+
+	m_menuButton->render(target);
 }

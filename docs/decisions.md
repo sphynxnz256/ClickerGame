@@ -209,3 +209,10 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** Working out the state inside `render`.
 - **Why:** Drawing should not change anything. It also fixes a stale-state edge case: a hidden button (the Retreat button) is still updated every frame, so it never misses the start of a press when it reappears. A shadow with no layers is skipped, so it can never divide by zero.
 - **My thinking:** I wanted the render step to only draw, and the divide-by-zero case fixed.
+
+## Menu button on the game screen returns to the title screen (2026-12-03)
+- **Chose:** A "Menu" button in the bottom-right corner of the game screen, with the same `Button` look as the others. It fires when the mouse is released over the same button that was pressed. `HudView` records the press and reports the release, and `Game` goes back to the title screen through `openTitleScreen()`, which Esc also uses.
+- **Instead of:** Stacking it with Upgrade and Retreat on the left, or firing on press.
+- **Why:** It sits apart from the game buttons on the left, and in the bottom-right it does not have to line up with the text and buttons there. In the top-right it looked untidy: lined up with the text it did not work, and lined up with the buttons it left too much space above it. Firing on release lets the press animation finish, like the title screen buttons. Esc still works, but a player should not have to know about it.
+- **My thinking:** It is best practice not to assume the player knows to hit Esc. I first thought of bottom right, tried top right, and it did not line up with the left-hand elements, so it is now bottom right.
+- **Also:** A press that has started is forgotten when the title screen opens or the window loses focus (`cancelPress()` on the HUD and the title screen), because the release would never arrive and the button would be left half pressed.

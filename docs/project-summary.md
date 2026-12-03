@@ -1,6 +1,6 @@
 # ClickerGame: project summary for a new agent
 
-Read this first, then `CLAUDE.md` (the working rules, loaded automatically in Claude Code), then skim `docs/decisions.md`. This file is a snapshot as of 2026-11-27. If it disagrees with the code or git history, trust those and tell the user.
+Read this first, then `CLAUDE.md` (the working rules, loaded automatically in Claude Code), then skim `docs/decisions.md`. This file is a snapshot as of 2026-12-03. If it disagrees with the code or git history, trust those and tell the user.
 
 ## What this project is
 A C++17 clicker game using SFML 3.1.0, built on Windows with CMake and VS Code. The player clicks an enemy to damage it, collects coins that drop, and spends them on damage upgrades. Every tenth kill spawns a boss with a time limit. It is a solo, learning-focused project that is being turned into an incremental game with levels and a larger upgrade system.
@@ -79,7 +79,8 @@ Responsibilities are split by folder. Rules and state know nothing about SFML dr
   1. Collect coins by mouse-over after a short pickup delay.
   2. Use private members for constants instead of namespaces and `static constexpr`.
   3. Throw coins as projectiles with a random launch angle and speed.
-- **Current branch `title-screen`:** a title screen with New Game, Load Game, Save Game and Exit buttons. Started with two small cleanups (unused `Coin` members removed, `killsToSpawn` moved onto the boss type).
+- **`title-screen` (done, merged):** a title screen with Resume, Games and Exit buttons. One shared styled `Button` is used by the title screen and the HUD. Esc and the Menu button (bottom-right of the game screen) switch between the title screen and the game. Upgrade greys out when unaffordable. Plus small cleanups.
+- **Next theme:** saving and new games, on a separate branch, not started. `Game.cpp` is large; a split is planned as its own later branch.
 
 ## Decisions (details and reasoning in docs/decisions.md)
 SFML 3.1 first; naming style; state / content / rules / view / core architecture; enemies as data (Type Object pattern); content in C++, not JSON; levels left out of the refactor; one frame clock; clicks from events; texture cache owned by `Game`; one current enemy with a boss flag on the type; `double` for big numbers; rules as free functions on the smallest state; events deferred; views read state every frame and the UI split by job; `Animator` split (the death animation copies the enemy sprite, the smoke takes a centre point in `start`); `Game` owns its parts as plain members and a missing font fails fast; the first enemy comes from `rules::startingState()`; coins collected by mouse-over with a delay; coins fly as projectiles. Read the file for the alternatives and the user's own reasoning.
@@ -89,9 +90,12 @@ SFML 3.1 first; naming style; state / content / rules / view / core architecture
 - `namespace rules`, `namespace content`, `inline const EnemyType` in a header, `enum class Phase`, `std::optional` members, and the `remove_if` lambda in `updateCoins` were introduced during or after the refactor. The user accepted them in discussion and wants them kept. `static constexpr` members and anonymous namespaces were introduced without discussion and have been removed. Ask before adding any new convention.
 - There are no automated tests. Verification is a clean build, then the user plays the game.
 
-## Title screen work (branch `title-screen`, in progress)
-- Built so far: the visual title screen only, Exit closes the game, Games starts the game, Esc toggles between the title screen and the game, and Resume (greyed out until a game has been started) returns to it; for now there is one game in memory, so Games and Resume are stand-ins until saving and the slot list exist (`view/TitleScreenView` holds the title screen look, `view/Button` the button look, `view/RoundedRectangleShape`). The game starts on it; Esc flips to the game. The look is now a neutral cool slate grey (dark blue-grey background, slate grey rounded buttons with a soft shadow, a 1 px lift on hover and a 2 px sink when pressed). Font: Crimson Text in `assets/fonts/CrimsonText/` (SIL Open Font License, licence file included).
-- The agreed menu and save design is in `docs/decisions.md`. Saving and loading are a later multi-step job.
+## Where the game stands
+- The game starts on the title screen. Exit closes the game. Games starts the game. Resume (greyed out until a game has been started) returns to it. Esc toggles between the title screen and the game, and the game screen has a Menu button (bottom-right) that returns to the title screen.
+- There is one game in memory, so Games and Resume are stand-ins until saving and the slot list exist.
+- The game is paused while the title screen shows.
+- The look is a neutral cool slate grey (dark blue-grey background, slate grey rounded buttons with a soft shadow, a 1 px lift on hover and a 2 px sink when pressed). Font: Crimson Text in `assets/fonts/CrimsonText/` (SIL Open Font License, licence file included). `view/TitleScreenView` holds the title screen look, `view/Button` the button look, `view/RoundedRectangleShape` the shape.
+- Agreed save design is in `docs/decisions.md`: several game slots, autosave on a timer, when switching games and on exit, Resume continues the last played game even after a restart, delete asks twice.
 - **Pinned open questions (do not decide for the user):** what a save does with a boss fight in progress, and whether the Esc menu pauses the game (the user wants to try both).
 
 ## Ideas not started (the "Later" list in CLAUDE.md)
