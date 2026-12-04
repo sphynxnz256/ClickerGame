@@ -41,6 +41,9 @@ public:
 	//public functions
 	bool isMouseOver(const sf::Vector2f& mousePos) const;
 
+	//forget any press and go back to the resting, enabled look
+	void resetState();
+
 	//held means the mouse button is down; the button works out if the press began on it
 	void update(const sf::Vector2f& mousePos, bool enabled, bool held);
 	void render(sf::RenderTarget& target) const;

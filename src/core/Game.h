@@ -1,11 +1,6 @@
 #pragma once
 
-#include "content/EnemyData.h"
 #include "view/EnemyView.h"
-#include "rules/Combat.h"
-#include "rules/Upgrades.h"
-#include "rules/BossTimer.h"
-#include "rules/Spawning.h"
 #include "state/GameState.h"
 #include "view/HudView.h"
 #include "view/HpBarView.h"
@@ -15,10 +10,12 @@
 #include "core/RNG.h"
 #include "entities/Coin.h"
 #include "view/TextureCache.h"
+#include "view/MenuTheme.h"
 #include "view/TitleScreenView.h"
+#include "view/GamesScreenView.h"
 
 //which screen is showing
-enum class Screen { Title, Playing };
+enum class Screen { Title, Games, Playing };
 
 class Game
 {
@@ -33,9 +30,11 @@ private:
 	GameState m_state;
 	sf::Font m_font;
 	Screen m_screen;
-	//for now the one game in memory; once saving exists, a saved game is loaded
+	//whether there is a game in memory to resume; nothing is saved yet
 	bool m_gameInProgress;
+	MenuTheme m_menuTheme;
 	TitleScreenView m_titleScreen;
+	GamesScreenView m_gamesScreen;
 	EnemyView m_enemyView;
 	HudView m_hud;
 	HpBarView m_hpBar;
@@ -55,6 +54,9 @@ private:
 	void polledEvents();
 	void handleClick(sf::Vector2f clickPos);
 	void openTitleScreen();
+	void openGamesScreen();
+	void cancelPresses();
+	void startNewGame();
 	void updateCombat(float dt);
 	void updateAnimator(float dt);
 	void updateCoins(float dt);

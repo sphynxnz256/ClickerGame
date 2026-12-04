@@ -2,6 +2,7 @@
 
 #include "view/Button.h"
 #include "state/GameState.h"
+#include "state/PlayerState.h"
 
 class HudView
 {
@@ -39,6 +40,8 @@ private:
 	bool m_showUpgradeCost;
 
 	void initVariables();
+	//the hud's own interaction state, without the buttons, which may not exist yet
+	void resetInteractionState();
 	void updateText(const PlayerState& player);
 
 public:
@@ -53,6 +56,8 @@ public:
 	bool handleRelease(const sf::Vector2f& pos);
 	//forget a press that started on the menu button, for when its release will not arrive
 	void cancelPress();
+	//forget all button interaction, for when a different game takes over the hud
+	void resetButtonState();
 	void update(float dt, const GameState& state, const sf::Vector2f& mousePos, bool mouseHeld);
 	void render(sf::RenderTarget& target) const;
 };

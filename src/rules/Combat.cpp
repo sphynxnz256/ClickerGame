@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "rules/Combat.h"
+#include "state/EnemyState.h"
 
 namespace rules
 {

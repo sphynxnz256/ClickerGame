@@ -1,6 +1,7 @@
 #pragma once
 
 #include "state/GameState.h"
+#include "state/PlayerState.h"
 #include "content/EnemyType.h"
 #include "core/RNG.h"
 

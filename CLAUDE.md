@@ -20,15 +20,19 @@ C++17 clicker game using SFML 3.1.0. A solo, learning-focused project, being tur
 
 ## Code quality
 - Best practice but minimal. Don't over-engineer. No shortcuts from YouTube or beginner tutorials.
+- Fix potential edge cases when you find them, even if nothing in the game triggers them yet.
+- Avoid workarounds when there's a solid fix. Take the time to fix the cause; the goal is always good, solid code.
 - Prefer one file per job, as long as that isn't over-engineering.
 - Follow the conventions already in the code. Don't introduce a new convention or language feature (e.g. namespaces, `static constexpr` members) without asking me first, and don't call something an existing pattern unless it was in the code before the refactor. Per-object values are plain private members set in `initVariables()`.
 - Naming: PascalCase types; camelCase functions, parameters and locals; `m_` + camelCase members (`m_hpMax`); no `this->`. Tabs, short `//` comments.
 - Add new `.cpp` files to `add_executable` in `CMakeLists.txt`.
 - Standard library and SFML headers go in `src/stdafx.h` (the precompiled header), never as `#include <...>` in individual files.
+- Files include only what they use, and include it directly rather than relying on another header to bring it in (a `.cpp` need not repeat its own header's includes).
 - Build with `cmake --build build --config Debug`, and leave no new warnings.
 
 ## Current work
-- The decoupling refactor (`docs/refactor-plan.md`) is finished and merged. Step 8 (events) was deferred, see `docs/decisions.md`.
+- The decoupling refactor (`docs/refactor-plan.md`) and the title screen theme are finished and merged. Step 8 (events) was deferred, see `docs/decisions.md`.
+- Current theme: saving and new games, on the `saving` branch. The Games screen is built; saving itself is not (see `docs/project-summary.md`). Splitting up `Game.cpp` is a later, separate branch.
 - Keep using one subagent per task with you as the controller, to keep your context clean. Use cheaper models when a task doesn't need the best one. You run the builds and tests yourself, not the subagents. Run tasks one at a time, not in parallel.
 
 ## Later

@@ -15,6 +15,9 @@ FetchContent_Declare(SFML
     SYSTEM
 )
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+# The game uses neither module; turn Audio back on when sound is added.
+set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(SFML)
 
 add_executable(ClickerGame
@@ -29,10 +32,13 @@ add_executable(ClickerGame
     src/rules/Upgrades.cpp
     src/view/BossCountdownView.cpp
     src/view/Button.cpp
+    src/view/ButtonGroup.cpp
     src/view/DeathAnimation.cpp
     src/view/EnemyView.cpp
+    src/view/GamesScreenView.cpp
     src/view/HpBarView.cpp
     src/view/HudView.cpp
+    src/view/MenuTheme.cpp
     src/view/NumberFormat.cpp
     src/view/RoundedRectangleShape.cpp
     src/view/SmokeAnimation.cpp
@@ -49,8 +55,6 @@ target_link_libraries(ClickerGame PRIVATE
     SFML::Graphics
     SFML::Window
     SFML::System
-    SFML::Network
-    SFML::Audio
 )
 
 # Copy the game assets next to the executable so it runs on its own.

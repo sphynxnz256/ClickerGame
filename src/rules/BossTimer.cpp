@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "rules/BossTimer.h"
+#include "content/EnemyType.h"
+#include "state/EnemyState.h"
 
 namespace rules
 {

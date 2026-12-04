@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "rules/Spawning.h"
 #include "content/EnemyData.h"
+#include "state/EnemyState.h"
 
 namespace rules
 {

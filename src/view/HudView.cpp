@@ -2,6 +2,8 @@
 #include "view/HudView.h"
 #include "view/NumberFormat.h"
 #include "rules/Upgrades.h"
+#include "content/EnemyType.h"
+#include "state/EnemyState.h"
 
 /*the hud shows coins, damage, the upgrade cost tooltip and the two buttons*/
 
@@ -14,16 +16,21 @@ void HudView::initVariables()
 	m_buttonCornerRadius = 5.f;
 	m_buttonShadowOffset = 2.5f;
 	m_menuButtonMargin = 20.f;
+	m_retreatSettleTime = 0.12f;
+	resetInteractionState();
+}
+
+//private functions
+void HudView::resetInteractionState()
+{
 	m_menuPressed = false;
 	m_retreatWasClickable = false;
-	m_retreatSettleTime = 0.12f;
 	m_retreatSettleLeft = 0.f;
 	m_retreatHolding = false;
 	m_retreatVisible = false;
 	m_showUpgradeCost = false;
 }
 
-//private functions
 void HudView::updateText(const PlayerState& player)
 {
 	m_coinsText.setString("Coins: " + formatNumber(player.coins));
@@ -108,6 +115,14 @@ bool HudView::handleRelease(const sf::Vector2f& pos)
 void HudView::cancelPress()
 {
 	m_menuPressed = false;
+}
+
+void HudView::resetButtonState()
+{
+	resetInteractionState();
+	m_upgradeButton->resetState();
+	m_retreatButton->resetState();
+	m_menuButton->resetState();
 }
 
 void HudView::update(float dt, const GameState& state, const sf::Vector2f& mousePos,

@@ -140,35 +140,43 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Why:** Several slots allow separate playthroughs and safe experiments, and autosave means the player never has to think about saving. A fixed small number of slots keeps the screen simple. No manual Save button is needed, and a slot list replaces Load.
 - **My thinking:** I want something enjoyable and easy to use, and I'm open to either approach. Esc should return to the game too, and a button back to the title screen may come later.
 - **Not built yet:** this entry is the design. Only the visual title screen exists so far.
+- **Superseded:** The few fixed slots became a list of games, capped at 5 for now (see "A list of games, like Minecraft worlds", 2026-12-04). The pick-a-slot and second-click-delete flow is replaced by "Games screen: select a game, then press a button" (2026-12-04).
 
 ## Title screen looks are data; the buttons are what vary (2026-11-30)
 - **Chose:** Each look is one `TitleStyle` entry in `content/TitleStyles.h`, drawn by one `TitleScreenView`. All looks share one layout (title on top, a centred vertical list of buttons on a solid colour) and one font (Crimson Text). What varies is the button: corner radius, border, fill, shadow, size, spacing, and its idle, hover, pressed and disabled looks. Text only varies in bold versus regular. All caps was tried and dropped. Disabled Resume is drawn in every look so that state can be judged.
 - **Instead of:** One class per look, or varying layouts, fonts and text effects at the same time.
 - **Why:** The looks are the same pieces with different values, which matches the enemy data approach. Changing one thing at a time makes the comparison meaningful. Underline, strike-through and glow don't belong on game buttons.
 - **My thinking:** I want to compare fonts too, but later. For now one font and only the button look, so I can see what works.
+- **Superseded:** Only one look was kept, and its values now live in `TitleScreenView` (see "Look values live in the class that uses them", 2026-12-02). `TitleStyle` and `content/TitleStyles.h` no longer exist.
+- **Note:** The colours and other values shared by the menu screens have since moved to `view/MenuTheme` (see "Shared menu look lives in MenuTheme", 2026-12-04).
 
 ## Menu buttons fire on release over the same button (2026-11-30)
 - **Chose:** The title screen tracks which button a press started on. A button looks pressed only while the mouse is still over it, and it fires only if the mouse is released over the same button.
 - **Instead of:** Firing on press, or polling the mouse button once per frame.
 - **Why:** It is the usual menu convention (you can slide off a button to cancel), and the pressed look needs to know where the press started. The in-game enemy click still acts on press.
+- **Note:** For the menu screens this tracking now lives in `view/ButtonGroup` (see "Menu screens share their button handling through ButtonGroup", 2026-12-04).
 
 ## Screen lives in Game, not GameState (2026-11-30)
 - **Chose:** `Screen { Title, Playing }` is declared in `core/Game.h` above the class, and the screen itself is a member of `Game`.
 - **Instead of:** Putting it in `GameState` next to `Phase`.
 - **Why:** The save file will store `GameState`, and which screen is showing is not part of a saved game.
 - **For now:** Esc flips between the title screen and the game, and the game is paused while the title screen is showing. This is temporary so the game can still be reached. Whether the real Esc menu pauses the game is still open.
+- **Note:** `Screen` now also has `Games`. Saves will hold only coins, damage and upgrade cost, not the whole `GameState` (see "What a save holds", 2026-12-04).
 
 ## One title screen look: "Vivid green 85" (2026-11-30)
 - **Chose:** The prototype looks were narrowed to one: dark green background, yellow-green buttons (hue about 85 degrees, saturation boosted) with radius 16, no border, a soft 4-layer shadow, a 1 px lift on hover and a 2 px sink when pressed, in regular Crimson Text. It is one constant, `content::titleStyle` in `content/TitleData.h`, with the struct in `content/TitleStyle.h`. The other 18 looks and the on-screen toggle were deleted.
 - **Instead of:** Keeping a list of looks with a toggle, or moving the values into `TitleScreenView` members.
 - **Why:** One look needs no list or switching code, and settings this look does not use (border, bold buttons, highlight strip) were removed instead of kept as knobs, because prototype code should not stay in the final code. Keeping the values as one data constant matches `EnemyData.h`, and it makes the look easy to tweak or replace later. The data file is named `TitleData.h` so it can't be confused with `TitleStyle.h` (the same one-letter problem as `EnemyTypes.h`).
 - **My thinking:** I'm not sure I'll stay with this green for ever, but it is closest to what I had in mind and gives me something to work with.
+- **Superseded:** The colours became slate grey (below), and `TitleStyle.h` and `TitleData.h` were deleted (see "Look values live in the class that uses them", 2026-12-02).
 
 ## Title screen colours: cool slate grey (2026-12-02)
 - **Chose:** A neutral cool slate grey set for the title screen: background (22, 25, 30), buttons (64, 72, 84) with lighter hover and darker pressed, and light grey-blue text. Sizes, shape and shadow are unchanged.
 - **Instead of:** The "Vivid green 85" colours, pure grey, or warm stone grey.
 - **Why:** A more neutral base that won't need re-colouring as the game grows. A slight blue tint keeps it from looking flat the way pure grey can. All the colours are in `content/TitleData.h`, so changing them again is a one-file edit.
 - **My thinking:** I wanted to move to a more neutral colour set. Grey scale was the idea, and cool slate was the option I picked to try.
+- **Note:** The colours now live as members in `TitleScreenView` (and `Button` for the buttons), not in `content/TitleData.h`.
+- **Note:** The background and title colours have since moved from `TitleScreenView` to `view/MenuTheme` (see "Shared menu look lives in MenuTheme", 2026-12-04).
 
 ## Title buttons report an action and Game reacts (2026-12-02)
 - **Chose:** `TitleScreenView::handleRelease` returns a small `Action` value (`None` or `Exit` for now). `Game` reads it and acts, so the Exit button calls `m_window.close()`, the same call the window's X button uses. A button only fires if the mouse is released over the same button that was pressed.
@@ -181,12 +189,14 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** Resume always enabled, or the view keeping its own copy of the flag.
 - **Why:** Resume only makes sense when there is a game to go back to, and one owner for that fact means the screen can't disagree with the game. It also lets the whole cycle (title, game, title, game) work before saving exists.
 - **My thinking:** Once there are saved games, Resume should resume whichever game was played last, even after the player exits and starts the game again. Until then it is rigged to the game in memory. The Games button starting the game directly is also temporary, until the slot list exists.
+- **Note:** The Games button now opens the Games screen, and New Game there starts the game (see "Games screen: select a game, then press a button", 2026-12-04).
 
 ## One button for the whole game (2026-12-02)
 - **Chose:** A single `Button` class draws every button in the game (title screen and HUD) with one shared look in `content/ButtonData.h`: colours for idle, hover, pressed and disabled, the shadow colour and layer count, the hover lift and the press sink. Each place that creates a button passes in the things that differ: position, size, label, font, text size, corner radius and shadow size. The title screen uses Crimson Text at larger sizes, and the HUD uses arial at 100x30 with a smaller radius and shadow.
 - **Instead of:** Two separate button implementations (the old plain grey HUD `Button` and the title screen drawing its own), a shadow and radius that are fixed in the shared look, or radius and shadow scaling automatically from the button height.
 - **Why:** All buttons look and animate the same, and there is one place to change the look. Radius and shadow are passed in so a small button can have a smaller radius and shadow than a big one, chosen where the button is made. `RoundedRectangleShape` stays a separate class: it is a drawing piece `Button` uses, like the old `Button` used a rectangle shape.
 - **My thinking:** I wanted my buttons all to look the same, and the only differences should be font and size. I never liked the old HUD buttons, and I really like how the title screen buttons work.
+- **Note:** The shared look is now private members of `Button` rather than `content/ButtonData.h` (see "Look values live in the class that uses them", 2026-12-02).
 
 ## Upgrade button greys out when unaffordable; pressed look from held mouse (2026-12-02)
 - **Chose:** The Upgrade button is drawn with the disabled look when the player cannot afford the upgrade, using one rule, `rules::canBuyDamageUpgrade`, shared with the purchase. The hover cost text still shows. HUD buttons get the pressed look while the left mouse button is held over them: `Game` polls the held state once per frame next to the mouse position (only while the window has focus) and passes it to the HUD.
@@ -203,6 +213,7 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Instead of:** A style struct plus a data constant in `content/` (the `EnemyData` pattern).
 - **Why:** Each look had exactly one user, so the struct and its data file added two files and an include chain for no benefit. That pattern fits enemies because several enemy types share one shape. If a second look or a second user ever appears, it can be split out then.
 - **My thinking:** We should never make a struct like this if it is only used in one place, and I don't want to assume there will be a use for it later. If we need to split things up later we can, but if there is only one purpose, don't over-engineer for a future that may not happen.
+- **Note:** The title screen look that the Games screen shares, including the colours, has since moved to `view/MenuTheme` (see "Shared menu look lives in MenuTheme", 2026-12-04).
 
 ## Buttons update once a frame; drawing changes nothing (2026-12-02)
 - **Chose:** `Button`, `HudView` and `TitleScreenView` each have an `update` that works out the state (hover, pressed, disabled, what is visible) once per frame, and a `render` that only draws. `Game::update` calls the updates and `Game::render` only the renders.
@@ -216,3 +227,70 @@ Design decisions for ClickerGame: what was chosen, the alternatives, why, and my
 - **Why:** It sits apart from the game buttons on the left, and in the bottom-right it does not have to line up with the text and buttons there. In the top-right it looked untidy: lined up with the text it did not work, and lined up with the buttons it left too much space above it. Firing on release lets the press animation finish, like the title screen buttons. Esc still works, but a player should not have to know about it.
 - **My thinking:** It is best practice not to assume the player knows to hit Esc. I first thought of bottom right, tried top right, and it did not line up with the left-hand elements, so it is now bottom right.
 - **Also:** A press that has started is forgotten when the title screen opens or the window loses focus (`cancelPress()` on the HUD and the title screen), because the release would never arrive and the button would be left half pressed.
+
+## Saves are JSON using nlohmann/json (2026-12-04)
+- **Chose:** Save files are JSON, read and written with the nlohmann/json library.
+- **Instead of:** A hand-written key=value format, or binary.
+- **Why:** It is the industry standard, the files are readable, the library handles parse errors, and it will cope with nested upgrades later.
+
+## What a save holds (2026-12-04)
+- **Chose:** Only coins, damage and upgrade cost for now. The cost is saved rather than derived from damage, since another upgrade could change damage. Highest level and upgrades come later. A loaded game starts on a regular enemy with kill count 0, and uncollected coins and boss fights are dropped.
+- **Instead of:** Saving the full `GameState`.
+- **Why:** These are the only values that need to last between sessions at the moment.
+- **My thinking:** All I want to save for now is coins and damage, and later the highest level and upgrades.
+
+## A list of games, like Minecraft worlds (2026-12-04)
+- **Chose:** A list of saved games, capped at 5 for now, auto-named game1, game2, and so on. Typing a name is a later addition.
+- **Instead of:** A few fixed slots.
+- **Why:** Each game is its own thing, like a Minecraft world, and the cap keeps the screen simple while it is tried out.
+- **My thinking:** Like Minecraft, where each world is saved. Cap it at 5 and see how it feels. I would like naming eventually.
+
+## Saving plan (2026-12-04)
+- **Chose:** Saves go in `ClickerGame\saves\`. A save is written to a temporary file and then renamed, with one backup of the previous save. The game saves on exit (the Exit button and the window X), when switching games (loading another one, or starting a new one while a game is running, saves the running game first), and quietly on a timer, never manually. The save code gets its own `src/save/` module.
+- **Instead of:** Saving next to the exe, in LocalAppData or in Saved Games, and a `SaveManager` singleton or save code inside `Game`.
+- **Why:** The saves are easy to reach during development, the temporary file and backup protect against a bad write, and a separate module keeps saving apart from the rest of the game (separation of concerns).
+- **My thinking:** I want everything easily accessible for development. I like separation of concerns, and I intend to split up `Game.cpp` later.
+- **Not built yet:** this entry is the plan.
+
+## Games screen: select a game, then press a button (2026-12-04)
+- **Chose:** The Games button always opens the Games screen. Its buttons are New Game, Load, Delete and Back: you select a game, then press a button. Delete asks for confirmation. Back or Esc returns to the title screen. Load, Delete and the list appear when they work. For now the screen shows "No saved games", New Game and Back, and New Game replaces any running game.
+- **Instead of:** Clicking a row to load it, with a delete button on each row.
+- **Why:** It is the familiar pattern from games like Minecraft, it needs only one Delete button, and it makes accidental loads or deletes less likely. Load, Delete and the list are left out until they work, so there are no dead buttons.
+- **My thinking:** The player needs a clear way back, and the screen should copy the title screen's colour theme.
+
+## Shared menu look lives in MenuTheme (2026-12-04)
+- **Chose:** What the two menu screens share (fonts, background and title colours, title placement and menu button sizes) lives in `view/MenuTheme`. `Game` owns it and passes it to both menu screens (composition).
+- **Instead of:** A base class for the screens (inheritance), copying the values, or one class for both screens.
+- **Why:** A second user appeared, which is when "Look values live in the class that uses them" said to split values out. Each screen keeps its own layout, and there is one place to change the shared look.
+
+## Menu screens share their button handling through ButtonGroup (2026-12-04)
+- **Chose:** A `view/ButtonGroup` class that each menu screen holds (composition). It owns the screen's buttons, tracks the press, reports which button fired on release, and updates and draws them. Screens keep their labels, layout, which buttons are disabled and what each button means.
+- **Instead of:** Duplicating it in each screen, a file of helper functions (each screen would still hold the state and pass it in), or each `Button` reporting its own click (screens would still loop over their buttons).
+- **Why:** Two screens already needed identical code and more is coming (Load, Delete, confirmation). `Button` looks after one button, and `ButtonGroup` answers which one was clicked. The HUD buttons behave differently (Upgrade and Retreat act on press, and Retreat has its own timing), so they are left alone.
+- **Also:** Each screen defines its buttons once, as a list pairing each button's meaning with its label, so display order and meaning can't get out of step (instead of keeping a separate enum order and label list matched, or `add` returning a number alongside a separate button count).
+
+## Games list layout (planned) (2026-12-04)
+- **Chose:** A rounded-corner box about 600 px wide in the centre holding the saved games, with smaller buttons evenly spaced in a horizontal row under it, in the order New Game, Load, Delete, Back (Back far right, on trial).
+- **Instead of:** Stacking all the buttons vertically, or Back on its own below the row.
+- **Why:** Four stacked buttons take too much height, and the box makes clear it is a list.
+- **My thinking:** Stacking Load and Delete too would be a lot of stacked buttons. My vision is smaller horizontal buttons under the list of games, and a rounded box around the saved games to make it clear they are a list. I'll decide later whether Back stays in the row.
+- **Not built yet:** it will be built with the games list.
+
+## Deleting the game being played ends it (2026-12-04)
+- **Chose:** The player may delete the game they are currently playing. The confirmation must make clear that this ends the game being played. The running game is discarded without saving, and its backup is deleted with it. Resume then loads the most recently played remaining game, or is greyed out if there are none, and Esc on the title screen does nothing until a game is running again.
+- **Instead of:** Blocking deletion of the running game, or deleting the file while the game carries on.
+- **Why:** It does what the player asked. A running game left in memory would be written back by the next autosave or exit save.
+- **My thinking:** Make sure the player knows it will end the game they are playing if they try to delete it.
+- **Not built yet:** it will be built with Delete.
+
+## Files include what they use, directly (2026-12-04)
+- **Chose:** Each file includes what it uses itself. A `.cpp` does not repeat its own header's includes. Standard and SFML headers stay in `src/stdafx.h`.
+- **Instead of:** Relying on other headers to bring things in.
+- **Why:** Tidying one header can't break an unrelated file.
+- **My thinking:** Relying on other files feels messy.
+
+## SFML Audio and Network removed (2026-12-04)
+- **Chose:** Drop both modules from the includes, linking and the SFML build, plus the unused `<memory>` and `<cassert>`.
+- **Instead of:** Keeping them for later.
+- **Why:** Nothing uses them.
+- **My thinking:** I've been thinking about adding sound at some point, but we can add it back when needed. I have no intention of network play.

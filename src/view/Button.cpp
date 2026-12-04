@@ -16,12 +16,7 @@ void Button::initVariables()
 	m_hoverLift = 1.f;
 	m_pressSink = 2.f;
 	m_shadowLayerGrow = 1.f;
-	m_pressStarted = false;
-	m_held = false;
-	m_enabled = true;
-	m_currentFillColor = m_fillColor;
-	m_currentLift = 0.f;
-	m_label.setFillColor(m_textColor);
+	resetState();
 }
 
 //constructors
@@ -33,10 +28,9 @@ Button::Button(float positionX, float positionY, float width, float height,
 {
 	initVariables();
 
-	//centre the label's origin so it can be placed at the middle of the button
+	//centre the label's origin so its position is the middle of the button
 	const sf::FloatRect textBounds = m_label.getLocalBounds();
 	m_label.setOrigin(textBounds.position + textBounds.size / 2.f);
-	m_label.setPosition(m_rect.position + m_rect.size / 2.f);
 }
 
 //getters
@@ -54,6 +48,17 @@ sf::Vector2f Button::getPosition() const
 bool Button::isMouseOver(const sf::Vector2f& mousePos) const
 {
 	return m_rect.contains(mousePos);
+}
+
+void Button::resetState()
+{
+	m_pressStarted = false;
+	m_held = false;
+	m_enabled = true;
+	m_currentFillColor = m_fillColor;
+	m_currentLift = 0.f;
+	m_label.setFillColor(m_textColor);
+	m_label.setPosition(m_rect.position + m_rect.size / 2.f);
 }
 
 void Button::update(const sf::Vector2f& mousePos, bool enabled, bool held)

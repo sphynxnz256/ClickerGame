@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "core/Game.h"
+#include "core/RNG.h"
 
 int main()
 {
@@ -26,22 +27,3 @@ int main()
 
 	return 0;
 }
-
-/*to do
-
--levels
-	-map for level backgrounds
-	-vector of file names of textures for enemes and boss for each level
-	-multipliers for boss/enemy max hp
-	-multiplier for coin drops
-
--menu screen
-	-load game
-	-new game
-	-options
-	-exit etc
-
--saving games
-
-
-*/

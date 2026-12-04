@@ -1,5 +1,11 @@
 #include "stdafx.h"
 #include "core/Game.h"
+#include "rules/Combat.h"
+#include "rules/Upgrades.h"
+#include "rules/BossTimer.h"
+#include "rules/Spawning.h"
+#include "content/EnemyType.h"
+#include "state/EnemyState.h"
 
 //the game class runs the game
 
@@ -22,7 +28,11 @@ void Game::polledEvents()
 				{
 					m_titleScreen.handlePress(clickPos, m_gameInProgress);
 				}
-				else
+				else if (m_screen == Screen::Games)
+				{
+					m_gamesScreen.handlePress(clickPos);
+				}
+				else if (m_screen == Screen::Playing)
 				{
 					handleClick(clickPos);
 				}
@@ -39,8 +49,7 @@ void Game::polledEvents()
 					const TitleScreenView::Action action = m_titleScreen.handleRelease(releasePos);
 					if (action == TitleScreenView::Action::Games)
 					{
-						m_gameInProgress = true;
-						m_screen = Screen::Playing;
+						openGamesScreen();
 					}
 					else if (action == TitleScreenView::Action::Resume)
 					{
@@ -51,7 +60,19 @@ void Game::polledEvents()
 						m_window.close();
 					}
 				}
-				else if (m_hud.handleRelease(releasePos))
+				else if (m_screen == Screen::Games)
+				{
+					const GamesScreenView::Action action = m_gamesScreen.handleRelease(releasePos);
+					if (action == GamesScreenView::Action::NewGame)
+					{
+						startNewGame();
+					}
+					else if (action == GamesScreenView::Action::Back)
+					{
+						openTitleScreen();
+					}
+				}
+				else if (m_screen == Screen::Playing && m_hud.handleRelease(releasePos))
 				{
 					openTitleScreen();
 				}
@@ -59,14 +80,14 @@ void Game::polledEvents()
 		}
 		else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
 		{
-			//esc toggles between the title screen and the game
+			//esc goes back to the title screen, and from there to a game in progress
 			if (key->code == sf::Keyboard::Key::Escape)
 			{
-				if (m_screen == Screen::Playing)
+				if (m_screen == Screen::Playing || m_screen == Screen::Games)
 				{
 					openTitleScreen();
 				}
-				else if (m_gameInProgress)
+				else if (m_screen == Screen::Title && m_gameInProgress)
 				{
 					m_screen = Screen::Playing;
 				}
@@ -75,8 +96,7 @@ void Game::polledEvents()
 		else if (event->is<sf::Event::FocusLost>())
 		{
 			//a release outside the window would never arrive
-			m_titleScreen.cancelPress();
-			m_hud.cancelPress();
+			cancelPresses();
 		}
 	}
 }
@@ -84,8 +104,32 @@ void Game::polledEvents()
 void Game::openTitleScreen()
 {
 	m_screen = Screen::Title;
+	cancelPresses();
+}
+
+void Game::openGamesScreen()
+{
+	m_screen = Screen::Games;
+	cancelPresses();
+}
+
+//drops any half-finished button press on every screen
+void Game::cancelPresses()
+{
 	m_titleScreen.cancelPress();
+	m_gamesScreen.cancelPress();
 	m_hud.cancelPress();
+}
+
+//replaces any game already running
+void Game::startNewGame()
+{
+	m_state = rules::startingState();
+	m_coinsVector.clear();
+	m_hud.resetButtonState();
+	onEnemySpawned();
+	m_gameInProgress = true;
+	m_screen = Screen::Playing;
 }
 
 void Game::handleClick(sf::Vector2f clickPos)
@@ -301,7 +345,8 @@ Game::Game(RNG& rng) :
 	m_font("fonts/arial.ttf"),
 	m_screen(Screen::Title),
 	m_gameInProgress(false),
-	m_titleScreen(m_window.getSize()),
+	m_titleScreen(m_menuTheme, m_window.getSize()),
+	m_gamesScreen(m_menuTheme, m_window.getSize()),
 	m_enemyView(*m_state.enemy.type, m_rng, m_textures),
 	m_hud(m_font, m_state.player, m_window.getSize()),
 	m_bossCountdown(m_font),
@@ -335,8 +380,12 @@ void Game::update()
 	{
 		m_titleScreen.update(m_mousePosition, m_gameInProgress);
 	}
+	else if (m_screen == Screen::Games)
+	{
+		m_gamesScreen.update(m_mousePosition);
+	}
 
-	//the game is paused while on the title screen
+	//the game is paused while on a menu screen
 	if (m_screen == Screen::Playing)
 	{
 		updateCombat(dt);
@@ -350,22 +399,27 @@ void Game::render()
 {
 	if (m_screen == Screen::Title)
 	{
-		m_window.clear(m_titleScreen.getBackgroundColor());
+		m_window.clear(m_menuTheme.getBackgroundColor());
 		m_titleScreen.render(m_window);
-		m_window.display();
-		return;
 	}
+	else if (m_screen == Screen::Games)
+	{
+		m_window.clear(m_menuTheme.getBackgroundColor());
+		m_gamesScreen.render(m_window);
+	}
+	else if (m_screen == Screen::Playing)
+	{
+		m_window.clear();
 
-	m_window.clear();
+		//draw game
+		renderBackground();
+		renderEnemy();
+		renderAnimator();
+		renderCoins();
 
-	//draw game
-	renderBackground();
-	renderEnemy();
-	renderAnimator();
-	renderCoins();
-
-	//draw ui
-	renderUI();
+		//draw ui
+		renderUI();
+	}
 
 	m_window.display();
 }
